@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Pure Integer Perceptrons And Neural Networks For Machine Learning And Artificial Intelligence"
+message: "If you use this software, formal proofs, or preprint, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: Enrique
+    family-names: Nelson
+    email: enriquenelson@proton.me
+    orcid: 'https://orcid.org/0009-0003-2916-2513'
+abstract: >-
+  Source implementations, preprint PDF, and five standalone Lean 4 formal
+  verification suites (65 Lean files, 60 flagship theorems, verified across five
+  independent kernels on pure Lean 4 core Init) accompanying the technical
+  blueprint paper on pure-integer perceptrons, quantum cellular automata,
+  memory-mapped quantum lattice engines, multi-fiber neural networks, and
+  O(2)-equivariant neural fluid dynamics (FiberWater).
+keywords:
+  - pure integer neural networks
+  - Rule 110
+  - quantum cellular automata
+  - fixed-point backpropagation
+  - neural fluid dynamics
+  - Lean 4
+license: MIT
+repository-code: "https://github.com/Enrique-ZA/pure-integer-neural-networks"
+version: v1.0.0
+date-released: '2026-12-21'

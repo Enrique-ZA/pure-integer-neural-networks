@@ -1,0 +1,12 @@
+'CA110Challenge.class_table_and_active_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CA110Challenge.rule110_rotation_and_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CA110Challenge.evolve_byte_window' depends on axioms: [propext, Quot.sound]
+'CA110Challenge.model_tensor_layout' depends on axioms: [propext, Quot.sound]
+'CA110Challenge.column_router_range' depends on axioms: [propext, Quot.sound]
+'CA110Challenge.scale_and_stem_rows' does not depend on any axioms
+'CA110Challenge.score_all_bytes_readout' depends on axioms: [propext, Quot.sound]
+'CA110Challenge.perceptron_update_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CA110Challenge.train_pair_step_and_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CA110Challenge.generate_sampling_and_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CA110Challenge.training_driver_and_shuffle' depends on axioms: [propext, Quot.sound]
+'CA110Challenge.sparse_checkpoint_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]

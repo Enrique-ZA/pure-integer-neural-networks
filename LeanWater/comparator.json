@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "WaterChallenge.constants_and_canvas",
+    "WaterChallenge.droplet_texture_math",
+    "WaterChallenge.hud_geometry",
+    "WaterChallenge.learning_graph_mapping",
+    "WaterChallenge.rock_geometry_and_placement",
+    "WaterChallenge.smoothing_and_lerp",
+    "WaterChallenge.auto_graduation",
+    "WaterChallenge.gravity_presets",
+    "WaterChallenge.mode_and_view_cycling",
+    "WaterChallenge.banner_ticks",
+    "WaterChallenge.argb_packing",
+    "WaterChallenge.scene_presets"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

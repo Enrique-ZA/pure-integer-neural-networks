@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FiberChallenge.constants_and_layout",
+    "FiberChallenge.genome_shape_and_rng",
+    "FiberChallenge.mutation",
+    "FiberChallenge.wiring_and_hashes",
+    "FiberChallenge.initialization_and_inputs",
+    "FiberChallenge.weight_accumulator",
+    "FiberChallenge.hidden_forward_pass",
+    "FiberChallenge.output_forward_and_basin",
+    "FiberChallenge.plasticity_and_argmax",
+    "FiberChallenge.head_sampling",
+    "FiberChallenge.credit_and_backprop",
+    "FiberChallenge.eval_and_accessors"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

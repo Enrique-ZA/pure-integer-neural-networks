@@ -1,0 +1,50 @@
+MainPID=3087616
+Result=success
+ExecMainStatus=0
+MemoryHigh=12884901888
+MemoryMax=13958643712
+MemorySwapMax=0
+TasksMax=64
+ActiveState=active
+SubState=running
+Build log: /home/enrique/Claue/Papers/YM/CAAI/LeanQLAT/.safe-build/build.log
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+⚠ [2/4] Replayed Challenge
+warning: Challenge.lean:307:8: declaration uses `sorry`
+warning: Challenge.lean:312:8: declaration uses `sorry`
+warning: Challenge.lean:318:8: declaration uses `sorry`
+warning: Challenge.lean:323:8: declaration uses `sorry`
+warning: Challenge.lean:334:8: declaration uses `sorry`
+warning: Challenge.lean:349:8: declaration uses `sorry`
+warning: Challenge.lean:359:8: declaration uses `sorry`
+warning: Challenge.lean:372:8: declaration uses `sorry`
+warning: Challenge.lean:380:8: declaration uses `sorry`
+warning: Challenge.lean:388:8: declaration uses `sorry`
+warning: Challenge.lean:393:8: declaration uses `sorry`
+warning: Challenge.lean:403:8: declaration uses `sorry`
+Build completed successfully (4 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, QLATChallenge.constants_and_file_geometry, QLATChallenge.lut_primitives, QLATChallenge.splitmix_and_mixing, QLATChallenge.neuron_word_layout, QLATChallenge.initialization_and_genes, QLATChallenge.direct_neuron_step, QLATChallenge.in_place_neuron_step, QLATChallenge.parallel_slice_telemetry, QLATChallenge.population_readout, QLATChallenge.accessors_and_telemetry, QLATChallenge.tunneling_and_phase, QLATChallenge.persistence_and_header, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+Build completed successfully (24 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, QLATChallenge.constants_and_file_geometry, QLATChallenge.lut_primitives, QLATChallenge.splitmix_and_mixing, QLATChallenge.neuron_word_layout, QLATChallenge.initialization_and_genes, QLATChallenge.direct_neuron_step, QLATChallenge.in_place_neuron_step, QLATChallenge.parallel_slice_telemetry, QLATChallenge.population_readout, QLATChallenge.accessors_and_telemetry, QLATChallenge.tunneling_and_phase, QLATChallenge.persistence_and_header, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 2643 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 2642 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 2642 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+unit state=active sub=exited result=success status=0

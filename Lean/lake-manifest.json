@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "ca110",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

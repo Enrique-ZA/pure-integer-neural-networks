@@ -1,0 +1,4 @@
+.lake/
+.safe-build/
+*.tmp
+__pycache__/

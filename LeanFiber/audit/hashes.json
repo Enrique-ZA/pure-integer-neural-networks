@@ -1,0 +1,21 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "files": {
+    "Challenge.lean": "041f3e1da05ed5aea5dcd25bf520b4a64f2866015b777d0baa696cae614c7928",
+    "Solution.lean": "be86399613c4bc9d3fa0ca0f870fcef27bd5505c873cb44e25ec2244bc91cb68",
+    "SolutionDefs.lean": "28153c7a363445b82f690d16ef5401e3a5886a36dbcdbbf042b84d643636ca72",
+    "Verify.lean": "3b0abe616ac2d829e41f3e07913e798b72107a5874b7caf20ad5db42c1663c8c",
+    "proofs/Accum.lean": "ee3391946d6b0e0dfdac308ba53b5696d7faf2f9974d096985aa6b7a92ef5a1f",
+    "proofs/All.lean": "87dfe8b2db4bf398165290fdfffdbbe06a726dd16fbfafe9d83a7ee3c7c3ec26",
+    "proofs/Core.lean": "1657f30d169e7f322e13b9a9026163ff5dcd9110a260e61e3124acca985ff3b6",
+    "proofs/Credit.lean": "4325a7e08eee540c352bd3a9d771956e0a6bc690419ecf14da8b291860d957b5",
+    "proofs/Eval.lean": "26b347adec4e1ed4d967ab5bafdc0ba32628e84ef314b68e14b42cb37f48058d",
+    "proofs/Evolve.lean": "38042505b022229294f2501db23b3c30be2d72f49e3315628f1712560b48e94b",
+    "proofs/Forward.lean": "3cb3aad9f3b7101fb41126a88be3340568a049abf775b9bf335af0cccba91d0a",
+    "proofs/Layout.lean": "8cc8e65e6684a9838c10d02b901af669447c28fe67210034c6038c6e7ae02b99",
+    "proofs/Masks.lean": "c865d458789f770980daf3a77eb147ee4c59738ba5bea16aa86c50d6a5fb42e3",
+    "proofs/Prims.lean": "c4a78477dc2226a3f56c4f8a74acbca120c0a4b3475ba0f511b78392db4a6379",
+    "proofs/Sample.lean": "661238763fa7f69ee922dc7ad0ae2d52f0dc35ee3ce246a800f5bf3369fbea8a",
+    "proofs/Wiring.lean": "c932d3b6079c6c8da1e1d26965aeb0e5262403d5969b6523f89ee459ec2d73c8"
+  }
+}

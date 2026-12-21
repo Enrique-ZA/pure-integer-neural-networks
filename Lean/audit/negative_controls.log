@@ -1,0 +1,32 @@
+CA110 Lean suite negative controls
+==================================
+All outputs below were produced by running the controls, not by hand.
+
+[1] Lexical audit sensitivity (check_lean_suite.strip_lean + WORD_RE)
+
+  Input A (active code):  "theorem bad : True := by sorry"
+    detected: ['sorry']                 -> rejected outside Challenge.lean
+  Input B (active code):  "def f := native_decide"
+    detected: ['native_decide']         -> rejected
+  Input C (active code):  "local macro_rules | `(t) => `(True)"
+    detected: ['local', 'macro_rules']  -> rejected
+  Input D (comment only): "/- sorry native_decide local macro_rules -/"
+    detected: []                       -> comments stripped, documentation may quote the words
+  Input E (string literal): "def s := \"sorry native_decide\""
+    detected: []                       -> string literals stripped
+
+  In Challenge.lean exactly 12 active `sorry` occurrences are counted and the
+  audit requires exactly 12; any additional one is a violation.
+
+[2] Axiom audit sensitivity
+
+  Throwaway file outside the project (/tmp/opencode/neg_axioms.lean, not part
+  of the suite):
+      import Challenge
+      #print axioms CA110Challenge.class_table_and_active_bits
+  Output:
+      'CA110Challenge.class_table_and_active_bits' depends on axioms: [propext, sorryAx]
+
+  This confirms the audit detects an unproved declaration. The same command on
+  the twelve Solution theorems (audit/verify_axioms.log) reports only
+  [propext, Classical.choice, Quot.sound] or no axioms.

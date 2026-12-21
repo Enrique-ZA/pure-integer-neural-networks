@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QLATChallenge.constants_and_file_geometry",
+    "QLATChallenge.lut_primitives",
+    "QLATChallenge.splitmix_and_mixing",
+    "QLATChallenge.neuron_word_layout",
+    "QLATChallenge.initialization_and_genes",
+    "QLATChallenge.direct_neuron_step",
+    "QLATChallenge.in_place_neuron_step",
+    "QLATChallenge.parallel_slice_telemetry",
+    "QLATChallenge.population_readout",
+    "QLATChallenge.accessors_and_telemetry",
+    "QLATChallenge.tunneling_and_phase",
+    "QLATChallenge.persistence_and_header"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

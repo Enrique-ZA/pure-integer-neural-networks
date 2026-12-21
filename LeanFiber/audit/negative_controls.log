@@ -1,0 +1,31 @@
+FiberBrain Lean suite negative controls
+=================================
+All outputs below were produced by running the controls, not by hand.
+
+[1] Lexical audit sensitivity (check_fiber_suite.strip_lean + WORD_RE)
+
+  Input A: 'theorem bad : True := by sorry'
+    detected: ['sorry']
+  Input B: 'def f := native_decide'
+    detected: ['native_decide']
+  Input C: 'local macro_rules | `(t) => `(True)'
+    detected: ['local', 'macro_rules']
+  Input D: '/- sorry native_decide local macro_rules -/'
+    detected: []
+  Input E: 'def s := "sorry native_decide"'
+    detected: []
+
+  In Challenge.lean exactly 12 active `sorry` occurrences are counted and the
+  audit requires exactly 12; any additional one is a violation.
+
+[2] Axiom audit sensitivity
+
+  Throwaway file outside the project (/tmp/opencode/neg_axioms_fiber.lean):
+      import Challenge
+      #print axioms FiberChallenge.constants_and_layout
+  Output:
+      'FiberChallenge.constants_and_layout' depends on axioms: [sorryAx]
+
+  This confirms the audit detects an unproved declaration. The same command on
+  the twelve Solution theorems (audit/verify_axioms.log) reports only
+  [propext, Classical.choice, Quot.sound] or a subset.

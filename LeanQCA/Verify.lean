@@ -1,0 +1,14 @@
+import Solution
+
+#print axioms QCAChallenge.rule110_core_and_expectation
+#print axioms QCAChallenge.complex_amplitudes_and_dft3
+#print axioms QCAChallenge.reservoir_feature_maps
+#print axioms QCAChallenge.strand_lattice_measurement
+#print axioms QCAChallenge.stabilizer_tableau
+#print axioms QCAChallenge.fiber_lattice_layout
+#print axioms QCAChallenge.integer_perceptron_training
+#print axioms QCAChallenge.byte_lm_scoring_and_update
+#print axioms QCAChallenge.half_step_lattice_metrics
+#print axioms QCAChallenge.quantum_fiber_neuron
+#print axioms QCAChallenge.upgraded_reservoir_and_xor
+#print axioms QCAChallenge.memory_and_dimension_bounds

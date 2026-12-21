@@ -1,0 +1,94 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "forbidden_words": [
+    "sorry",
+    "admit",
+    "axiom",
+    "trust_me",
+    "native_decide",
+    "unsafe",
+    "partial",
+    "implemented_by",
+    "extern",
+    "local",
+    "macro_rules",
+    "macro",
+    "elab",
+    "syntax",
+    "declare_syntax_cat",
+    "scoped",
+    "set_option",
+    "attribute",
+    "noncomputable"
+  ],
+  "challenge_placeholders_expected": 12,
+  "violations": [],
+  "challenge_sorry_count": 12,
+  "violations_total": 0,
+  "files": {
+    "Challenge.lean": {
+      "forbidden_counts": {},
+      "sha256": "041f3e1da05ed5aea5dcd25bf520b4a64f2866015b777d0baa696cae614c7928"
+    },
+    "Solution.lean": {
+      "forbidden_counts": {},
+      "sha256": "be86399613c4bc9d3fa0ca0f870fcef27bd5505c873cb44e25ec2244bc91cb68"
+    },
+    "SolutionDefs.lean": {
+      "forbidden_counts": {},
+      "sha256": "28153c7a363445b82f690d16ef5401e3a5886a36dbcdbbf042b84d643636ca72"
+    },
+    "Verify.lean": {
+      "forbidden_counts": {},
+      "sha256": "3b0abe616ac2d829e41f3e07913e798b72107a5874b7caf20ad5db42c1663c8c"
+    },
+    "proofs/Accum.lean": {
+      "forbidden_counts": {},
+      "sha256": "ee3391946d6b0e0dfdac308ba53b5696d7faf2f9974d096985aa6b7a92ef5a1f"
+    },
+    "proofs/All.lean": {
+      "forbidden_counts": {},
+      "sha256": "87dfe8b2db4bf398165290fdfffdbbe06a726dd16fbfafe9d83a7ee3c7c3ec26"
+    },
+    "proofs/Core.lean": {
+      "forbidden_counts": {},
+      "sha256": "1657f30d169e7f322e13b9a9026163ff5dcd9110a260e61e3124acca985ff3b6"
+    },
+    "proofs/Credit.lean": {
+      "forbidden_counts": {},
+      "sha256": "4325a7e08eee540c352bd3a9d771956e0a6bc690419ecf14da8b291860d957b5"
+    },
+    "proofs/Eval.lean": {
+      "forbidden_counts": {},
+      "sha256": "26b347adec4e1ed4d967ab5bafdc0ba32628e84ef314b68e14b42cb37f48058d"
+    },
+    "proofs/Evolve.lean": {
+      "forbidden_counts": {},
+      "sha256": "38042505b022229294f2501db23b3c30be2d72f49e3315628f1712560b48e94b"
+    },
+    "proofs/Forward.lean": {
+      "forbidden_counts": {},
+      "sha256": "3cb3aad9f3b7101fb41126a88be3340568a049abf775b9bf335af0cccba91d0a"
+    },
+    "proofs/Layout.lean": {
+      "forbidden_counts": {},
+      "sha256": "8cc8e65e6684a9838c10d02b901af669447c28fe67210034c6038c6e7ae02b99"
+    },
+    "proofs/Masks.lean": {
+      "forbidden_counts": {},
+      "sha256": "c865d458789f770980daf3a77eb147ee4c59738ba5bea16aa86c50d6a5fb42e3"
+    },
+    "proofs/Prims.lean": {
+      "forbidden_counts": {},
+      "sha256": "c4a78477dc2226a3f56c4f8a74acbca120c0a4b3475ba0f511b78392db4a6379"
+    },
+    "proofs/Sample.lean": {
+      "forbidden_counts": {},
+      "sha256": "661238763fa7f69ee922dc7ad0ae2d52f0dc35ee3ce246a800f5bf3369fbea8a"
+    },
+    "proofs/Wiring.lean": {
+      "forbidden_counts": {},
+      "sha256": "c932d3b6079c6c8da1e1d26965aeb0e5262403d5969b6523f89ee459ec2d73c8"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "forbidden_words": [
+    "sorry",
+    "admit",
+    "axiom",
+    "trust_me",
+    "native_decide",
+    "unsafe",
+    "partial",
+    "implemented_by",
+    "extern",
+    "local",
+    "macro_rules",
+    "macro",
+    "elab",
+    "syntax",
+    "declare_syntax_cat",
+    "scoped",
+    "set_option",
+    "attribute",
+    "noncomputable"
+  ],
+  "challenge_placeholders_expected": 12,
+  "violations": [],
+  "challenge_sorry_count": 12,
+  "violations_total": 0,
+  "files": {
+    "Challenge.lean": {
+      "forbidden_counts": {},
+      "sha256": "eaa4bcad2aefbda767f60317c8f4e6b0d6af90d28dd23f863b86cf0c5f7c4c26"
+    },
+    "Solution.lean": {
+      "forbidden_counts": {},
+      "sha256": "0be0867cc76b77926b1f5d58de901ec68f3ee94ffe830788ddedec6b13613f4b"
+    },
+    "SolutionDefs.lean": {
+      "forbidden_counts": {},
+      "sha256": "6ef10460e92e3eb47a56e97477568716a6ee4ccbe0a02db9c48a7952da9c8cdc"
+    },
+    "Verify.lean": {
+      "forbidden_counts": {},
+      "sha256": "22587f3a905dd2e5876e685d4731189e5f4c928eff14cbb2cd6aceeba3653ed0"
+    },
+    "proofs/All.lean": {
+      "forbidden_counts": {},
+      "sha256": "c01e1aac31dc6227f0c2bffbd349cd9b551f3c45796abd3f3bd7877c800c3509"
+    },
+    "proofs/Control.lean": {
+      "forbidden_counts": {},
+      "sha256": "17e40cc6239766f43f3db29658beedb60e7d951b5822b1558c689eab025d450f"
+    },
+    "proofs/Core.lean": {
+      "forbidden_counts": {},
+      "sha256": "72cc3e06b3d3c194d7a0875a50d6336e0dbade32670dd414724ee4b7222e836d"
+    },
+    "proofs/Geometry.lean": {
+      "forbidden_counts": {},
+      "sha256": "1e8baf360e56e464c070cbb71edffba61377ca96fd1410c63fc10f783c3366f9"
+    },
+    "proofs/Graph.lean": {
+      "forbidden_counts": {},
+      "sha256": "ab0338de9f6c7dcc51981f99486ef108e4dea8aa535bc2144682c1b22ba6b280"
+    },
+    "proofs/Scene.lean": {
+      "forbidden_counts": {},
+      "sha256": "2a25bb3dccf2f4b6e418330c6cce6669d8c4d5b61b8edb2931ff0a06a4878d1b"
+    },
+    "proofs/Texture.lean": {
+      "forbidden_counts": {},
+      "sha256": "e02a38a0f9927c98b93e0e837d0c8b3dc3cfb1a9ea67c9ccb42a8300aed43e7b"
+    }
+  }
+}

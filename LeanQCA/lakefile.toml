@@ -1,0 +1,23 @@
+name = "qca"
+
+defaultTargets = ["QCAProofs", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "QCAProofs"
+roots = ["proofs.All"]
+globs = ["proofs.+"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+globs = ["Solution", "SolutionDefs"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]

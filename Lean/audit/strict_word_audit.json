@@ -1,0 +1,74 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "forbidden_words": [
+    "sorry",
+    "admit",
+    "axiom",
+    "trust_me",
+    "native_decide",
+    "unsafe",
+    "partial",
+    "implemented_by",
+    "extern",
+    "local",
+    "macro_rules",
+    "macro",
+    "elab",
+    "syntax",
+    "declare_syntax_cat",
+    "scoped",
+    "set_option",
+    "attribute",
+    "noncomputable"
+  ],
+  "challenge_placeholders_expected": 12,
+  "files": {
+    "Challenge.lean": {
+      "forbidden_counts": {},
+      "sha256": "9f21f5051eb3c985a4f109dffeee5cf56fa496c7e497307aca9fe94c59e2c34d"
+    },
+    "Solution.lean": {
+      "forbidden_counts": {},
+      "sha256": "de4d7a041a25c8b887e5415b10979d1a7e026656cc9f46d76ca73a47a2254716"
+    },
+    "SolutionDefs.lean": {
+      "forbidden_counts": {},
+      "sha256": "0dc101928db0af56702f5243505854a0563c9fbfa626d557611ae8444d5495b0"
+    },
+    "Verify.lean": {
+      "forbidden_counts": {},
+      "sha256": "44625a77b420e5c9c0abd26314b032420f56d98e601b6485b183f14640495f35"
+    },
+    "proofs/All.lean": {
+      "forbidden_counts": {},
+      "sha256": "613a0d7a2d1c5243612faa6f445bc026ebbc0e85213df002e29d21ffbb6ad89c"
+    },
+    "proofs/ByteAlphabet.lean": {
+      "forbidden_counts": {},
+      "sha256": "bcf56dc48d970b9ddaf76e4346cae10904070ee406db21f8de09554ba3c56db5"
+    },
+    "proofs/Imported.lean": {
+      "forbidden_counts": {},
+      "sha256": "f7a6ac71d01e785863fe0c493d3110f57290eb76869d6a3fc19f085123af4147"
+    },
+    "proofs/Model.lean": {
+      "forbidden_counts": {},
+      "sha256": "95e7d873becd9d281dc37c3e5f4894e0332993cd1fbd11afea9dbfee4d0b37da"
+    },
+    "proofs/Rule110.lean": {
+      "forbidden_counts": {},
+      "sha256": "b45503152954fd21db7f4ae1631109bd62393c1a0628f4f0091fb04c64a1cfc0"
+    },
+    "proofs/Scoring.lean": {
+      "forbidden_counts": {},
+      "sha256": "a257226e7e7fa14044e268b3e0fdf682e3870b9449f19ec40e1d123556a81ce3"
+    },
+    "proofs/Training.lean": {
+      "forbidden_counts": {},
+      "sha256": "eebc34fc30ac674362e7aeafba766ec2a9f7281f82b2d950a41d5740c28bf424"
+    }
+  },
+  "violations": [],
+  "challenge_sorry_count": 12,
+  "violations_total": 0
+}

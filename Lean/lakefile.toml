@@ -1,0 +1,23 @@
+name = "ca110"
+
+defaultTargets = ["CA110Proofs", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "CA110Proofs"
+roots = ["proofs.All"]
+globs = ["proofs.+"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+globs = ["SolutionDefs"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+weakLeanArgs = ["-j1", "-DElab.async=false"]

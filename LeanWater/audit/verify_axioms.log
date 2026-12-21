@@ -1,0 +1,12 @@
+'WaterChallenge.constants_and_canvas' depends on axioms: [propext, Quot.sound]
+'WaterChallenge.droplet_texture_math' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.hud_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.learning_graph_mapping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.rock_geometry_and_placement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.smoothing_and_lerp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.auto_graduation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.gravity_presets' does not depend on any axioms
+'WaterChallenge.mode_and_view_cycling' depends on axioms: [propext, Quot.sound]
+'WaterChallenge.banner_ticks' depends on axioms: [propext, Quot.sound]
+'WaterChallenge.argb_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WaterChallenge.scene_presets' depends on axioms: [propext, Quot.sound]

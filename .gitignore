@@ -1,0 +1,9 @@
+.lake/
+.safe-build/
+__pycache__/
+*.pyc
+*.pyo
+*.class
+*.tmp
+build/
+.DS_Store

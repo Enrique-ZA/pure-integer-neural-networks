@@ -1,0 +1,18 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "files": {
+    "Challenge.lean": "3ceb8c1625172bc2daee3ea42e9a3bd46c9dda25f3c0188a493dd21167b899b6",
+    "Solution.lean": "2301686c1c449bec4922b475eb84d58b869447055d4ea35aecdd0a759800d3f2",
+    "SolutionDefs.lean": "5e9391053cf842e4eb879dff624c8156e60953b6d87e1afa2f3d93d75bc610b7",
+    "Verify.lean": "0c13117ef1e20b418dc6ae83313833987d44920ed351d420ce6ca8562740f2ed",
+    "proofs/All.lean": "c7f64b318c71307b4d3939fc9213d1dec1769f166ede9da23325e5fec23088c1",
+    "proofs/Core.lean": "c284ee7150c4a249f6a66060fb34ef8e310894045c989932a198ddfb90444882",
+    "proofs/Genes.lean": "c31918aeb16e16de8d835e8d239f52566614f671526bbc18592e6914ee71e995",
+    "proofs/Header.lean": "87e51ec149d45e6b86f41b12d622511b4cbe99cae0f7cebab592c95ac6c61105",
+    "proofs/InPlace.lean": "fb931066be9ed7e647e3ee5dd4ebac789c09131e8603dbb1e36ee24d83e3d15f",
+    "proofs/Pack.lean": "72f9dba4c37d6705b9c8952cbe58be03d6aeaa79687efe7913cc1416cff33f4a",
+    "proofs/Prims.lean": "a51ee520d1c7c39955791a13181df36559b2e457f223f488adf2b344abda0405",
+    "proofs/Runtime.lean": "81b2bbd8c9c216a0237ede37fa9a53b97e348aa55579c431be8558ea585afd71",
+    "proofs/Step.lean": "13b401f0f7ebbefbb801c1527bcfb5f5163da2d2ea345480426b7c1180c81f6a"
+  }
+}
