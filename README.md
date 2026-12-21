@@ -48,7 +48,10 @@ Install or copy `Source/ProcessingBatchRenderer/` into your Processing `librarie
 
 ## Citation
 
-Use GitHub's **Cite this repository** button (backed by `CITATION.cff`). Once archived through Zenodo, cite the **version-specific DOI** for a specific release or the **concept DOI** for all versions.
+- **Preprint (CC BY 4.0):** [10.5281/zenodo.25503703](https://doi.org/10.5281/zenodo.25503703)
+- **Software archive (v1.0.0, MIT):** [10.5281/zenodo.25503546](https://doi.org/10.5281/zenodo.25503546)
+
+You can also use GitHub's **Cite this repository** button (backed by `CITATION.cff`). For citing a specific archived software release use the version-specific DOI above; for citing all versions use the Zenodo concept DOI.
 
 ## GitHub → Zenodo Archiving Checklist
 
