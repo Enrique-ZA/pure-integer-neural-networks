@@ -52,13 +52,3 @@ Install or copy `Source/ProcessingBatchRenderer/` into your Processing `librarie
 - **Software archive (v1.0.0, MIT):** [10.5281/zenodo.25503546](https://doi.org/10.5281/zenodo.25503546)
 
 You can also use GitHub's **Cite this repository** button (backed by `CITATION.cff`). For citing a specific archived software release use the version-specific DOI above; for citing all versions use the Zenodo concept DOI.
-
-## GitHub → Zenodo Archiving Checklist
-
-Following [lenciabeltran/github_zenodo](https://github.com/lenciabeltran/github_zenodo/tree/v1.0.0):
-
-1. Push this directory to a **public** GitHub repository (review contents first; no caches or secrets are included).
-2. Confirm `LICENSE` and `CITATION.cff` appear in the repository root.
-3. In Zenodo (**Profile → GitHub**), connect GitHub and **toggle the repository ON** (reload to confirm).
-4. On GitHub, create and publish a new release tagged `v1.0.0` (releases created *after* enabling are archived automatically).
-5. Confirm the new record under Zenodo **My uploads**, review/edit metadata if needed, and verify the published version-specific and concept DOIs.
