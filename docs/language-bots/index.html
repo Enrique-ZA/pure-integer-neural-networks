@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Language Bots 3D &mdash; Pure-Integer Neural Language Evolution</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">LANGUAGE&nbsp;BOTS<span>3D</span></div>
+    <div id="bannerBadge">PURE-INTEGER NEURAL NETS &middot; 0 FLOAT OPS IN BOTH BRAINS &middot; Q7 / Q15 / INT32</div>
+    <div id="phasePill">GEN 01/30 &middot; TRAINING</div>
+  </header>
+
+  <main id="viewport">
+    <div id="stage3d"></div>
+
+    <aside id="hud">
+      <div class="hud-title">PURE-INTEGER PROOF</div>
+      <div class="hud-row"><span>GEN</span><b id="stGen">1 / 30</b></div>
+      <div class="hud-row"><span>PHASE</span><b id="stPhase">TRAINING</b></div>
+      <div class="hud-row"><span>TRAIN ACC</span><b id="stTrain">0.0%</b></div>
+      <div class="hud-row"><span>EXAM ACC</span><b id="stExam">0.0% (0/20)</b></div>
+      <div class="hud-row"><span>PHRASEBOOK</span><b id="stPb">0.0%</b></div>
+      <div class="hud-row"><span>TOPSIM</span><b id="stTop">0.000</b></div>
+      <div class="hud-row"><span>SENTENCE</span><b id="stSentence">-</b></div>
+      <div class="hud-row float"><span>FLOAT OPS IN BRAINS</span><b>0</b></div>
+      <div class="hud-row"><span>INT_TANH64</span><b id="stTanh">0</b></div>
+      <div class="hud-row"><span>INT_EXP</span><b id="stExp">0</b></div>
+      <div class="hud-row"><span>Q15 UPDATES</span><b id="stQ15">0</b></div>
+      <canvas id="plot" width="300" height="84"></canvas>
+      <div id="legend"><i class="lg-train"></i>Train <i class="lg-exam"></i>Exam <i class="lg-pb"></i>Phrasebook <i class="lg-top"></i>TopSim</div>
+    </aside>
+
+    <aside id="inspector">
+      <div class="ins-head">
+        <span>PURE-INTEGER BRAIN INSPECTOR</span>
+        <span id="creditBadge" class="credit-badge">BACKPROP CREDIT</span>
+        <button id="insClose" class="mini" title="Close">&times;</button>
+      </div>
+      <div class="ins-specs">
+        <div><b>BLUE</b> <span id="specBlue">69 QN &middot; 1,794 Q7 w &middot; 552 B</span></div>
+        <div><b>ORANGE</b> <span id="specOrange">75 QN &middot; 2,400 Q7 w &middot; 600 B</span></div>
+      </div>
+      <div class="ins-sub">BLUE Q7 WEIGHTS (hex, live)</div>
+      <pre id="hexBlue" class="hex"></pre>
+      <div class="ins-sub">ORANGE Q7 WEIGHTS (hex, live)</div>
+      <pre id="hexOrange" class="hex"></pre>
+      <div class="ins-sub">EMERGENT DICTIONARY</div>
+      <div id="dict"></div>
+      <div id="orderBadges"></div>
+    </aside>
+
+    <div id="toast"></div>
+  </main>
+
+  <footer id="controls">
+    <button data-act="play" id="btnPlay">Pause</button>
+    <span class="seg" id="speedSeg">
+      <button data-speed="live" class="on">Live</button><button data-speed="4x">4x</button><button data-speed="turbo">Turbo</button>
+    </span>
+    <button data-act="mode" id="btnMode">Iterated</button>
+    <button data-act="exam" id="btnExam">Exam (20 unseen)</button>
+    <button data-act="next">Next Obj</button>
+    <button data-act="phrasebook">Phrasebook Test</button>
+    <span class="seg" id="worldSeg">
+      <button data-world="0">1</button><button data-world="1">2</button><button data-world="2">3</button><button data-world="3" class="on">4</button><button data-world="4">5</button>
+    </span>
+    <button data-act="inspector" id="btnInspector">Inspector</button>
+    <button data-act="hud" id="btnHud">HUD</button>
+    <button data-act="reset">Reset</button>
+    <button data-act="camera">Camera</button>
+  </footer>
+</div>
+
+<script src="vendor/three.bundle.min.js"></script>
+<script src="js/pure_int_brain.js"></script>
+<script src="js/world_sim.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
