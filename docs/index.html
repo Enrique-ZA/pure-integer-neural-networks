@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FiberWater &mdash; Pure-Integer Neural Fluid (WebGL2)</title>
+<style>
+  :root { --bg:#09101c; --ink:#cfe6f7; --dim:#7fa4c0; --line:#3476b2; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; overflow:hidden; }
+  #stage { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  #tank { width:min(100vw, calc(100vh * 16 / 9)); aspect-ratio:16/9; max-height:100vh; position:relative; }
+  canvas#gl { display:block; width:100%; height:100%; background:var(--bg); touch-action:none; cursor:crosshair; }
+  .overlay { position:absolute; inset:0; pointer-events:none; }
+  .panel { position:absolute; background:rgba(8,14,24,.82); border:1px solid rgba(52,118,178,.45);
+    border-radius:10px; padding:8px 10px; backdrop-filter:blur(3px); }
+  #hud { top:52px; left:10px; min-width:330px; max-width:min(470px, 46vw); pointer-events:auto; }
+  #badge { top:10px; left:50%; transform:translateX(-50%); text-align:center; font-weight:700;
+    letter-spacing:.04em; padding:7px 14px; border-radius:9px; white-space:nowrap; }
+  #badge.neural { color:#50f5b9; border-color:rgba(80,245,185,.5); }
+  #badge.train { color:#ffd25a; border-color:rgba(255,210,90,.5); }
+  #badge.ns { color:#87c3ff; border-color:rgba(135,195,255,.5); }
+  #help { top:52px; right:10px; width:min(420px, 38vw); color:#b9d7f0; display:none; }
+  #hud h1 { margin:0 0 2px; font-size:12px; letter-spacing:.08em; color:#e1f2ff; font-weight:700; }
+  #hud .mode { font-weight:700; }
+  .stats { margin:2px 0 0; color:#afd7f5; white-space:pre; }
+  #graph { display:block; width:100%; height:72px; margin-top:6px; border-radius:5px; background:rgba(6,12,22,.85); }
+  #banner { left:50%; bottom:96px; transform:translateX(-50%); color:#73f5d2; display:none;
+    border-color:rgba(115,245,210,.45); max-width:80%; text-align:center; }
+  #buttons { left:50%; bottom:10px; transform:translateX(-50%); display:flex; flex-wrap:wrap; gap:5px;
+    justify-content:center; width:min(96%, 900px); pointer-events:auto; padding:6px 8px; }
+  button { background:rgba(20,40,64,.9); color:#cfe6f7; border:1px solid rgba(52,118,178,.55);
+    border-radius:6px; padding:4px 8px; font:inherit; cursor:pointer; }
+  button:hover { background:rgba(32,64,100,.95); }
+  button.on { background:rgba(48,120,170,.55); border-color:#6ce8ff; color:#eaffff; }
+  #inspector { top:60px; right:10px; width:min(430px, 44vw); max-height:calc(100% - 140px);
+    overflow:auto; display:none; pointer-events:auto; }
+  #inspector h2 { margin:0 0 4px; font-size:11px; color:#e1f2ff; letter-spacing:.08em; }
+  #hexdump { font-size:10px; line-height:1.5; color:#7fd7c8; white-space:pre; margin:0 0 6px;
+    background:rgba(4,8,16,.7); padding:5px; border-radius:5px; overflow-x:auto; }
+  #params { display:grid; grid-template-columns:max-content 1fr; gap:0 8px; font-size:10.5px; }
+  #params .k { color:#7fa4c0; }
+  #params .v { color:#d7ecff; text-align:right; }
+  #fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    text-align:center; padding:24px; color:#ffb1a0; font-size:14px; }
+  #sel { display:flex; gap:4px; align-items:center; margin-top:5px; color:#7fa4c0; }
+  #sel button { padding:2px 6px; font-size:11px; }
+  @media (max-width: 820px) {
+    html, body { overflow:auto; overflow-x:hidden; }
+    #stage { position:static; display:block; }
+    #tank { width:100vw; max-height:none; aspect-ratio:auto; }
+    canvas#gl { width:100%; height:auto; aspect-ratio:16/9; }
+    .overlay { position:static; }
+    .panel { position:static; margin:6px; width:auto; max-width:none; transform:none; }
+    #badge { text-align:left; white-space:normal; }
+    #badge, #banner, #buttons { transform:none; }
+    #hud { min-width:0; max-width:none; font-size:11px; }
+    #help { display:none !important; }
+    #inspector { max-height:none; width:auto; }
+    #buttons { width:auto; }
+    #banner { max-width:none; text-align:left; }
+    .stats { white-space:pre-wrap; }
+    #sel { flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="tank">
+  <canvas id="gl" width="1600" height="900"></canvas>
+  <div id="fallback">WebGL2 is not available in this browser. FiberWater needs WebGL2 for its droplet renderer.</div>
+  <div class="overlay">
+    <div id="badge" class="panel neural">MODE_NEURAL &mdash; NS TEACHER OFF (193 BYTES)</div>
+    <div id="hud" class="panel">
+      <h1>FIBERWATER &mdash; PURE-INTEGER NEURAL FLUID</h1>
+      <div class="mode" id="modeLine">Engine : PURE FIBERBRAIN WATER (NS Teacher OFF)</div>
+      <div class="stats" id="statSpeed"></div>
+      <div class="stats" id="statFit"></div>
+      <div class="stats" id="statTrain"></div>
+      <div class="stats" id="statView"></div>
+      <canvas id="graph" width="446" height="72"></canvas>
+      <div id="sel">
+        <span>Drops:</span>
+        <button data-count="10000">10k</button><button data-count="20000">20k</button><button data-count="40000">40k</button>
+        <span id="countLabel" style="margin-left:4px"></span>
+      </div>
+    </div>
+    <div id="help" class="panel">
+      <div>L-drag: stir &nbsp; R-click: rock &nbsp; Mid/X: remove &nbsp; [/]: size</div>
+      <div>1:Dam 2:Twin 3:Cascade 4:Basin &nbsp; G: gravity (cycle)</div>
+      <div>M: mode cycle &nbsp; T: train on/off &nbsp; N: wipe &amp; re-learn</div>
+      <div>V: water/QNeuron &nbsp; C: clear rocks &nbsp; Space: pause</div>
+      <div>B: 193-byte inspector &nbsp; H: HUD &nbsp; S/L: save/load brain</div>
+    </div>
+    <div id="inspector" class="panel">
+      <h2>FFL3 GENOME &mdash; 193 BYTES / 85 PARAMETERS</h2>
+      <pre id="hexdump"></pre>
+      <div id="params"></div>
+    </div>
+    <div id="banner" class="panel"></div>
+    <div id="buttons" class="panel">
+      <button data-preset="1">Dam</button><button data-preset="2">Twin</button>
+      <button data-preset="3">Cascade</button><button data-preset="4">Basin</button>
+      <button data-act="mode">Mode</button><button data-act="train">Train</button>
+      <button data-act="wipe">Wipe</button><button data-act="gravity">Gravity</button>
+      <button data-act="view">View</button><button data-act="pause">Pause</button>
+      <button data-act="clear">Clear rocks</button><button data-act="inspect">Inspector</button>
+      <button data-act="hud">HUD</button><button data-act="save">Save</button>
+      <button data-act="load">Load</button>
+    </div>
+  </div>
+  <input id="fileInput" type="file" accept=".brain,application/octet-stream" style="display:none">
+</div></div>
+<script>
+"use strict";
+/*==FW_CORE_BEGIN==*/
+/* FiberWater core: pure-integer FiberBrain + SPH teacher + FFL3 genome.
+   No DOM, no WebGL, no external dependencies -- shared by the page and the test harness. */
+const FW = (function () {
+  // ==================== Constants (mirrors FiberFluid.java / FiberWater.pde) ====================
+  const CANVAS_W = 1600, CANVAS_H = 900;
+  const MODE_NEURAL = 0, MODE_TRAIN = 1, MODE_NS_REFERENCE = 2;
+  const VIEW_WATER = 0, VIEW_QNEURON = 1;
+
+  const SCALAR_DIM = 2, VEC_DIM = 5, IN_DIM = 12, HID_DIM = 8, HOPS = 2, OUT_DIM = 2;
+  const BRAIN_MAGIC = 0x46464C33; // "FFL3"
+
+  const DEFAULT_H = 4.0, MAX_STRIP_SAMPLES = 15, MAX_ROCKS = 64;
+  const ROCK_TILE_SHIFT = 4, ROCK_TILE_SIZE = 1 << ROCK_TILE_SHIFT;
+
+  // Ground-truth 2D Lagrangian Navier-Stokes SPH teacher (calibrated for h = 4.0 px)
+  const NS_REST_DENSITY = 1.00, NS_STIFFNESS = 0.240, NS_NEAR_STIFFNESS = 0.320;
+  const NS_VISCOSITY = 0.240, NS_GRAVITY_MAG = 0.078125;
+  const NS_ACCEL_CLAMP = 3.2, DT = 1.0, MAX_SPEED = 9.5, MAX_SPEED2 = MAX_SPEED * MAX_SPEED;
+  const ACCEL_Q_SCALE = 128.0, INV_ACCEL_Q_SCALE = 1.0 / ACCEL_Q_SCALE;
+
+  // Sensory fiber Q7 quantization gains
+  const Q_RHO = 18.0, Q_RHONEAR = 28.0, Q_G1 = 28.0, Q_GR = 22.0, Q_G2 = 30.0, Q_DV = 32.0, Q_GRAV = 32.0;
+
+  const HISTORY_LEN = 240;
+  const DEFAULTS = { desktopCount: 20000, narrowCount: 12000, countChoices: [10000, 20000, 40000] };
+  const LATTICE_SEED = 20260514n;
+  const GOLDEN64 = 0x9E3779B97F4A7C15n;
+  const MASK64 = 0xFFFFFFFFFFFFFFFFn;
+
+  // ==================== int clamp / shifts ====================
+  function clampI(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function clampF(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function symShift(x, sh) { const mask = (1 << sh) - 1; return (x + ((x >> 31) & mask)) >> sh; }
+  function symShift4(x) { return (x + ((x >> 31) & 15)) >> 4; }
+  function symShift5(x) { return (x + ((x >> 31) & 31)) >> 5; }
+  function symShift6(x) { return (x + ((x >> 31) & 63)) >> 6; }
+  function symShift7(x) { return (x + ((x >> 31) & 127)) >> 7; }
+
+  // Register-resident hop selectors (mirror FiberFluid.java pick3..pick7)
+  function pick3(idx, h0, h1, h2) { return idx === 0 ? h0 : (idx === 1 ? h1 : h2); }
+  function pick4(idx, h0, h1, h2, h3) { return idx < 2 ? (idx === 0 ? h0 : h1) : (idx === 2 ? h2 : h3); }
+  function pick5(idx, h0, h1, h2, h3, h4) { return idx < 2 ? (idx === 0 ? h0 : h1) : (idx < 4 ? (idx === 2 ? h2 : h3) : h4); }
+  function pick6(idx, h0, h1, h2, h3, h4, h5) { return idx < 3 ? pick3(idx, h0, h1, h2) : pick3(idx - 3, h3, h4, h5); }
+  function pick7(idx, h0, h1, h2, h3, h4, h5, h6) { return idx < 4 ? pick4(idx, h0, h1, h2, h3) : pick3(idx - 4, h4, h5, h6); }
+
+  // ==================== 64-bit SplitMix64 (exact, BigInt for setup paths) ====================
+  const M1 = 0xBF58476D1CE4E5B9n, M2 = 0x94D049BB133111EBn;
+  function sm64Big(x) {
+    x = (x + GOLDEN64) & MASK64;
+    x = ((x ^ (x >> 30n)) * M1) & MASK64;
+    x = ((x ^ (x >> 27n)) * M2) & MASK64;
+    return (x ^ (x >> 31n)) & MASK64;
+  }
+
+  // 32-bit-halves SplitMix64 for hot loops (zero BigInt allocations)
+  const M1_LO = 0x1CE4E5B9 | 0, M1_HI = 0xBF58476D | 0;
+  const M2_LO = 0x133111EB | 0, M2_HI = 0x94D049BB | 0;
+  const G_LO = 0x7F4A7C15 | 0, G_HI = 0x9E3779B9 | 0;
+  let rngLo = 0, rngHi = 0;
+
+  function umulh(a, b) {
+    const a0 = a & 0xFFFF, a1 = a >>> 16;
+    const b0 = b & 0xFFFF, b1 = b >>> 16;
+    const p0 = Math.imul(a0, b0);
+    const p1 = Math.imul(a0, b1);
+    const p2 = Math.imul(a1, b0);
+    const p3 = Math.imul(a1, b1);
+    const mid = (p0 >>> 16) + (p1 & 0xFFFF) + (p2 & 0xFFFF);
+    return (p3 + (p1 >>> 16) + (p2 >>> 16) + (mid >>> 16)) | 0;
+  }
+
+  function sm64(lo, hi) {
+    let l = (lo + G_LO) | 0;
+    let h = (hi + G_HI + (((l >>> 0) < (lo >>> 0)) ? 1 : 0)) | 0;
+    let t = (l >>> 30) | (h << 2);
+    l ^= t; h ^= (h >>> 30);
+    let nl = Math.imul(l, M1_LO);
+    let nh = (Math.imul(h, M1_LO) + Math.imul(l, M1_HI) + umulh(l, M1_LO)) | 0;
+    l = nl; h = nh;
+    t = (l >>> 27) | (h << 5);
+    l ^= t; h ^= (h >>> 27);
+    nl = Math.imul(l, M2_LO);
+    nh = (Math.imul(h, M2_LO) + Math.imul(l, M2_HI) + umulh(l, M2_LO)) | 0;
+    l = nl; h = nh;
+    t = (l >>> 31) | (h << 1);
+    l ^= t; h ^= (h >>> 31);
+    rngLo = l; rngHi = h;
+  }
+
+  // ==================== intTanh64Fast / TANH64_LUT ====================
+  const TANH64_LUT = new Uint8Array(512);
+  for (let i = 0; i < 512; i++) {
+    let y = ((128 * i) / (i + 64)) | 0;
+    if (y > 127) y = 127;
+    TANH64_LUT[i] = y;
+  }
+  function intTanh64Fast(x) {
+    const ax = x < 0 ? -x : x;
+    const y = ax < 512 ? TANH64_LUT[ax] : 127;
+    return x >= 0 ? y : -y;
+  }
+
+  // Exact Java (int) casts of floats (saturating) used by the Q7 quantizers
+  function toIntSat(v) {
+    return v >= 0 ? (v + 0.5 >= 2147483647 ? 2147483647 : (v + 0.5) | 0)
+                  : -(0.5 - v >= 2147483647 ? 2147483647 : (0.5 - v) | 0);
+  }
+  function quantQ7(v) { return clampI(toIntSat(v), -127, 127); }
+  function symRound(v) { return v >= 0 ? (v + 0.5) | 0 : -((0.5 - v) | 0); }
+
+  // ==================== FFL3 genome (193 bytes) ====================
+  const FFL3 = {
+    BYTES: 193,
+    decode(bytes) {
+      if (bytes.byteLength !== FFL3.BYTES) throw new Error("Expected exactly 193 bytes");
+      const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let o = 0;
+      const magic = dv.getInt32(o); o += 4;
+      const scalarDim = dv.getInt32(o); o += 4;
+      const vecDim = dv.getInt32(o); o += 4;
+      const hidDim = dv.getInt32(o); o += 4;
+      const hops = dv.getInt32(o); o += 4;
+      const trainSteps = dv.getInt32(o) * 4294967296 + (dv.getUint32(o + 4)); o += 8;
+      const lastR2 = dv.getFloat32(o); o += 4;
+      const lastCosine = dv.getFloat32(o); o += 4;
+      const g = { magic, scalarDim, vecDim, hidDim, hops, trainSteps, lastR2, lastCosine,
+        wSH: new Int8Array(16), hopSrc: new Int32Array(16), wHH: new Int8Array(16),
+        phaseHid: new Int16Array(8), wDir: new Int8Array(5), wGate: new Int8Array(40) };
+      for (let i = 0; i < 16; i++) g.wSH[i] = dv.getInt8(o + i);
+      o += 16;
+      for (let i = 0; i < 16; i++) { g.hopSrc[i] = dv.getInt32(o); o += 4; }
+      for (let i = 0; i < 16; i++) g.wHH[i] = dv.getInt8(o + i);
+      o += 16;
+      for (let i = 0; i < 8; i++) { g.phaseHid[i] = dv.getInt16(o); o += 2; }
+      for (let i = 0; i < 5; i++) g.wDir[i] = dv.getInt8(o + i);
+      o += 5;
+      for (let i = 0; i < 40; i++) g.wGate[i] = dv.getInt8(o + i);
+      return g;
+    },
+    encode(g) {
+      const bytes = new Uint8Array(193);
+      const dv = new DataView(bytes.buffer);
+      let o = 0;
+      dv.setInt32(o, g.magic); o += 4;
+      dv.setInt32(o, g.scalarDim); o += 4;
+      dv.setInt32(o, g.vecDim); o += 4;
+      dv.setInt32(o, g.hidDim); o += 4;
+      dv.setInt32(o, g.hops); o += 4;
+      const steps = BigInt(Math.trunc(g.trainSteps));
+      dv.setUint32(o, Number((steps >> 32n) & 0xFFFFFFFFn)); o += 4;
+      dv.setUint32(o, Number(steps & 0xFFFFFFFFn)); o += 4;
+      dv.setFloat32(o, g.lastR2); o += 4;
+      dv.setFloat32(o, g.lastCosine); o += 4;
+      for (let i = 0; i < 16; i++) dv.setInt8(o + i, g.wSH[i]);
+      o += 16;
+      for (let i = 0; i < 16; i++) { dv.setInt32(o, g.hopSrc[i]); o += 4; }
+      for (let i = 0; i < 16; i++) dv.setInt8(o + i, g.wHH[i]);
+      o += 16;
+      for (let i = 0; i < 8; i++) { dv.setInt16(o, g.phaseHid[i]); o += 2; }
+      for (let i = 0; i < 5; i++) dv.setInt8(o + i, g.wDir[i]);
+      o += 5;
+      for (let i = 0; i < 40; i++) dv.setInt8(o + i, g.wGate[i]);
+      return bytes;
+    }
+  };
+
+  const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  function b64decode(s) {
+    s = s.replace(/[^A-Za-z0-9+\/]/g, "");
+    const out = new Uint8Array((s.length * 3) >> 2);
+    let acc = 0, bits = 0, o = 0;
+    for (let i = 0; i < s.length; i++) {
+      acc = (acc << 6) | B64.indexOf(s[i]);
+      bits += 6;
+      if (bits >= 8) { bits -= 8; out[o++] = (acc >> bits) & 0xFF; }
+    }
+    return out.subarray(0, o);
+  }
+
+  // The exact 193-byte pretrained fiber_water.brain shipped with FiberWater.pde.
+  const BRAIN_B64 = "RkZMMwAAAAIAAAAFAAAACAAAAAIAAAAAABU2AD96ru0/fVa+CCOofDzScNR9pYJIsfSCHQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAACAAAAAQAAAAMAAAAFAAAAAQAAAAEECT82CsaxjqqmPnyDJXx8/zAFX/8n+0/++QAgAokDBH5+fjP9fvzuJ/YL4Kk92RL4+/n1rCLcDgUNCQ/x+NTdBv4VDBv1B/UJ+g3xIg==";
+
+  // ==================== Shared pure-integer FiberBrain ====================
+  class Brain {
+    constructor() {
+      this.wSH = new Int8Array(16); this.hopSrc = new Int32Array(16); this.wHH = new Int8Array(16);
+      this.phaseHid = new Int16Array(8); this.wDir = new Int8Array(5); this.wGate = new Int8Array(40);
+      this.accSH = new Int32Array(16); this.accHH = new Int32Array(16); this.accPhaseHid = new Int32Array(8);
+      this.accDir = new Int32Array(5); this.accGate = new Int32Array(40);
+      this.trainSteps = 0; this.lastR2 = 0; this.lastCosine = 0; this.lastMae = 0;
+    }
+    initHopTopology(seed) {
+      let st = sm64Big(BigInt.asUintN(64, BigInt(seed) ^ 0xA5A5A5A55A5A5A5An));
+      for (let j = 0; j < HID_DIM; j++) {
+        for (let k = 0; k < HOPS; k++) {
+          st = sm64Big(st);
+          if (j === 0) this.hopSrc[j * HOPS + k] = 0;
+          else this.hopSrc[j * HOPS + k] = Number((st >> 16n) % BigInt(j));
+        }
+      }
+    }
+    randomize(seed) {
+      let st = sm64Big(BigInt.asUintN(64, BigInt(seed)));
+      for (let i = 0; i < 16; i++) { st = sm64Big(st); const w = Number((st >> 32n) % 65n) - 32; this.wSH[i] = w; this.accSH[i] = w << 8; }
+      for (let i = 0; i < 16; i++) { st = sm64Big(st); const w = Number((st >> 32n) % 41n) - 20; this.wHH[i] = w; this.accHH[i] = w << 8; }
+      for (let j = 0; j < 8; j++) { st = sm64Big(st); const p = Number((st >> 32n) % 513n) - 256; this.phaseHid[j] = p; this.accPhaseHid[j] = p << 8; }
+      for (let k = 0; k < 5; k++) { st = sm64Big(st); const w = Number((st >> 32n) % 17n) - 8; this.wDir[k] = w; this.accDir[k] = w << 8; }
+      for (let i = 0; i < 40; i++) { st = sm64Big(st); const w = Number((st >> 32n) % 41n) - 20; this.wGate[i] = w; this.accGate[i] = w << 8; }
+      this.trainSteps = 0; this.lastR2 = 0; this.lastCosine = 0; this.lastMae = 0;
+    }
+    forward(inQ7, hidQ7, condQ7, outQ8) {
+      const sh = this.wSH, hh = this.wHH, hs = this.hopSrc, ph = this.phaseHid, wd = this.wDir, wg = this.wGate;
+      const s0 = inQ7[0], s1 = inQ7[1];
+      hidQ7[0] = intTanh64Fast(symShift6(sh[0] * s0 + sh[1] * s1) + symShift5(ph[0]));
+      for (let j = 1; j < HID_DIM; j++) {
+        const srow = j << 1;
+        const dot = sh[srow] * s0 + sh[srow + 1] * s1
+                  + hh[srow] * hidQ7[hs[srow]] + hh[srow + 1] * hidQ7[hs[srow + 1]];
+        hidQ7[j] = intTanh64Fast(symShift6(dot) + symShift5(ph[j]));
+      }
+      for (let k = 0; k < VEC_DIM; k++) {
+        const grow = k << 3;
+        let mod = 0;
+        for (let j = 0; j < HID_DIM; j++) mod += wg[grow + j] * hidQ7[j];
+        condQ7[k] = clampI(wd[k] + symShift7(mod), -127, 127);
+      }
+      const axDot = condQ7[0] * inQ7[2] + condQ7[1] * inQ7[4] + condQ7[2] * inQ7[6]
+                  + condQ7[3] * inQ7[8] + condQ7[4] * inQ7[10];
+      const ayDot = condQ7[0] * inQ7[3] + condQ7[1] * inQ7[5] + condQ7[2] * inQ7[7]
+                  + condQ7[3] * inQ7[9] + condQ7[4] * inQ7[11];
+      outQ8[0] = clampI(symShift6(axDot), -512, 512);
+      outQ8[1] = clampI(symShift6(ayDot), -512, 512);
+    }
+    // Compact hot-path kernel: returns (axQ8 & 0xFFFF) | (ayQ8 << 16)
+    evalPacked(s0, s1, vx0, vy0, vx1, vy1, vx2, vy2, vx3, vy3, vx4, vy4) {
+      const sh = this.wSH, hh = this.wHH, hs = this.hopSrc, ph = this.phaseHid, wd = this.wDir, wg = this.wGate;
+      const h0 = intTanh64Fast(symShift6(sh[0] * s0 + sh[1] * s1) + symShift5(ph[0]));
+      const h1 = intTanh64Fast(symShift6(sh[2] * s0 + sh[3] * s1 + hh[2] * h0 + hh[3] * h0) + symShift5(ph[1]));
+      const h2 = intTanh64Fast(symShift6(sh[4] * s0 + sh[5] * s1 + hh[4] * (hs[4] === 0 ? h0 : h1) + hh[5] * (hs[5] === 0 ? h0 : h1)) + symShift5(ph[2]));
+      const h3 = intTanh64Fast(symShift6(sh[6] * s0 + sh[7] * s1 + hh[6] * pick3(hs[6], h0, h1, h2) + hh[7] * pick3(hs[7], h0, h1, h2)) + symShift5(ph[3]));
+      const h4 = intTanh64Fast(symShift6(sh[8] * s0 + sh[9] * s1 + hh[8] * pick4(hs[8], h0, h1, h2, h3) + hh[9] * pick4(hs[9], h0, h1, h2, h3)) + symShift5(ph[4]));
+      const h5 = intTanh64Fast(symShift6(sh[10] * s0 + sh[11] * s1 + hh[10] * pick5(hs[10], h0, h1, h2, h3, h4) + hh[11] * pick5(hs[11], h0, h1, h2, h3, h4)) + symShift5(ph[5]));
+      const h6 = intTanh64Fast(symShift6(sh[12] * s0 + sh[13] * s1 + hh[12] * pick6(hs[12], h0, h1, h2, h3, h4, h5) + hh[13] * pick6(hs[13], h0, h1, h2, h3, h4, h5)) + symShift5(ph[6]));
+      const h7 = intTanh64Fast(symShift6(sh[14] * s0 + sh[15] * s1 + hh[14] * pick7(hs[14], h0, h1, h2, h3, h4, h5, h6) + hh[15] * pick7(hs[15], h0, h1, h2, h3, h4, h5, h6)) + symShift5(ph[7]));
+      const c0 = clampI(wd[0] + symShift7(wg[0] * h0 + wg[1] * h1 + wg[2] * h2 + wg[3] * h3 + wg[4] * h4 + wg[5] * h5 + wg[6] * h6 + wg[7] * h7), -127, 127);
+      const c1 = clampI(wd[1] + symShift7(wg[8] * h0 + wg[9] * h1 + wg[10] * h2 + wg[11] * h3 + wg[12] * h4 + wg[13] * h5 + wg[14] * h6 + wg[15] * h7), -127, 127);
+      const c2 = clampI(wd[2] + symShift7(wg[16] * h0 + wg[17] * h1 + wg[18] * h2 + wg[19] * h3 + wg[20] * h4 + wg[21] * h5 + wg[22] * h6 + wg[23] * h7), -127, 127);
+      const c3 = clampI(wd[3] + symShift7(wg[24] * h0 + wg[25] * h1 + wg[26] * h2 + wg[27] * h3 + wg[28] * h4 + wg[29] * h5 + wg[30] * h6 + wg[31] * h7), -127, 127);
+      const c4 = clampI(wd[4] + symShift7(wg[32] * h0 + wg[33] * h1 + wg[34] * h2 + wg[35] * h3 + wg[36] * h4 + wg[37] * h5 + wg[38] * h6 + wg[39] * h7), -127, 127);
+      const axQ8 = clampI(symShift6(c0 * vx0 + c1 * vx1 + c2 * vx2 + c3 * vx3 + c4 * vx4), -512, 512);
+      const ayQ8 = clampI(symShift6(c0 * vy0 + c1 * vy1 + c2 * vy2 + c3 * vy3 + c4 * vy4), -512, 512);
+      return (axQ8 & 0xFFFF) | (ayQ8 << 16);
+    }
+    credit(inQ7, hidQ7, predQ8, targetQ8, lrQ4, decayShift) {
+      const wMinAcc = -127 << 8, wMaxAcc = 127 << 8;
+      const pMinAcc = -16000 << 8, pMaxAcc = 16000 << 8;
+      const errX = clampI(targetQ8[0] - predQ8[0], -256, 256);
+      const errY = clampI(targetQ8[1] - predQ8[1], -256, 256);
+      if (errX === 0 && errY === 0) return;
+      const hidErr = this._he || (this._he = new Int32Array(8));
+      hidErr.fill(0);
+      for (let k = 0; k < VEC_DIM; k++) {
+        const vxK = inQ7[2 + (k << 1)], vyK = inQ7[3 + (k << 1)];
+        const dCond = clampI(symShift4(errX * vxK + errY * vyK), -512, 512);
+        if (dCond === 0) continue;
+        let dirAcc = this.accDir[k] + symShift(dCond * lrQ4, 7);
+        if (decayShift > 0) dirAcc -= symShift(dirAcc, decayShift);
+        dirAcc = clampI(dirAcc, wMinAcc, wMaxAcc);
+        this.accDir[k] = dirAcc;
+        this.wDir[k] = symShift(dirAcc, 8);
+        const grow = k << 3;
+        for (let j = 0; j < HID_DIM; j++) {
+          const idx = grow + j;
+          hidErr[j] += symShift5(dCond * this.wGate[idx]);
+          const delta = symShift(dCond * hidQ7[j] * lrQ4, 11);
+          let acc = this.accGate[idx] + delta;
+          if (decayShift > 0) acc -= symShift(acc, decayShift);
+          acc = clampI(acc, wMinAcc, wMaxAcc);
+          this.accGate[idx] = acc;
+          this.wGate[idx] = symShift(acc, 8);
+        }
+      }
+      const s0 = inQ7[0], s1 = inQ7[1];
+      for (let j = HID_DIM - 1; j >= 0; j--) {
+        const he = hidErr[j];
+        if (he === 0) continue;
+        const absH = hidQ7[j] < 0 ? -hidQ7[j] : hidQ7[j];
+        const rem = 128 - absH;
+        const derivQ7 = Math.max(4, (rem * rem) >> 6);
+        const gH = clampI(symShift6(he * derivQ7), -512, 512);
+        if (gH === 0) continue;
+        let pAcc = this.accPhaseHid[j] + ((gH * lrQ4) << 1);
+        if (decayShift > 0) pAcc -= symShift(pAcc, decayShift);
+        pAcc = clampI(pAcc, pMinAcc, pMaxAcc);
+        this.accPhaseHid[j] = pAcc;
+        this.phaseHid[j] = symShift(pAcc, 8);
+        const srow = j << 1;
+        if (j > 0) {
+          for (let hIdx = 0; hIdx < HOPS; hIdx++) {
+            const idx = srow + hIdx;
+            const src = this.hopSrc[idx];
+            hidErr[src] += symShift6(gH * this.wHH[idx]);
+            const delta = symShift(gH * hidQ7[src] * lrQ4, 11);
+            let acc = this.accHH[idx] + delta;
+            if (decayShift > 0) acc -= symShift(acc, decayShift);
+            acc = clampI(acc, wMinAcc, wMaxAcc);
+            this.accHH[idx] = acc;
+            this.wHH[idx] = symShift(acc, 8);
+          }
+        }
+        let d0 = symShift(gH * s0 * lrQ4, 11);
+        let a0 = this.accSH[srow] + d0;
+        if (decayShift > 0) a0 -= symShift(a0, decayShift);
+        a0 = clampI(a0, wMinAcc, wMaxAcc);
+        this.accSH[srow] = a0;
+        this.wSH[srow] = symShift(a0, 8);
+        let d1 = symShift(gH * s1 * lrQ4, 11);
+        let a1 = this.accSH[srow + 1] + d1;
+        if (decayShift > 0) a1 -= symShift(a1, decayShift);
+        a1 = clampI(a1, wMinAcc, wMaxAcc);
+        this.accSH[srow + 1] = a1;
+        this.wSH[srow + 1] = symShift(a1, 8);
+      }
+    }
+    loadGenome(g) {
+      this.wSH.set(g.wSH); this.hopSrc.set(g.hopSrc); this.wHH.set(g.wHH);
+      this.phaseHid.set(g.phaseHid); this.wDir.set(g.wDir); this.wGate.set(g.wGate);
+      this.trainSteps = g.trainSteps; this.lastR2 = g.lastR2; this.lastCosine = g.lastCosine;
+      this.syncAccumulators();
+    }
+    syncAccumulators() {
+      for (let i = 0; i < 16; i++) { this.accSH[i] = this.wSH[i] << 8; this.accHH[i] = this.wHH[i] << 8; }
+      for (let j = 0; j < 8; j++) this.accPhaseHid[j] = this.phaseHid[j] << 8;
+      for (let k = 0; k < 5; k++) this.accDir[k] = this.wDir[k] << 8;
+      for (let i = 0; i < 40; i++) this.accGate[i] = this.wGate[i] << 8;
+    }
+    toGenome() {
+      return { magic: BRAIN_MAGIC, scalarDim: SCALAR_DIM, vecDim: VEC_DIM, hidDim: HID_DIM, hops: HOPS,
+        trainSteps: this.trainSteps, lastR2: this.lastR2, lastCosine: this.lastCosine,
+        wSH: this.wSH, hopSrc: this.hopSrc, wHH: this.wHH, phaseHid: this.phaseHid,
+        wDir: this.wDir, wGate: this.wGate };
+    }
+  }
+
+  // ==================== Fluid simulation (port of FiberFluid.java) ====================
+  const WATER_COLOR_LUT = (function () {
+    const lut = new Uint32Array(512);
+    const f = Math.fround;
+    for (let sp = 0; sp < 2; sp++) {
+      const splash = sp === 1;
+      for (let dBin = 0; dBin < 16; dBin++) {
+        const surf = f(1.0 - f(dBin / 15.0));
+        for (let vBin = 0; vBin < 16; vBin++) {
+          const vel = f(vBin / 15.0);
+          const foam = clampF(f(f(f(vel * f(0.65)) + f(surf * f(0.45))) + (splash ? f(0.25) : 0)), 0, 1);
+          const r = Math.min(255, f(f(10 + f(f(foam * foam) * f(225))) + f(surf * f(18))) | 0);
+          const g = Math.min(255, f(f(72 + f(surf * f(95))) + f(foam * f(85))) | 0);
+          const b = Math.min(255, f(f(155 + f(surf * f(62))) + f(foam * f(38))) | 0);
+          lut[(sp << 8) | (dBin << 4) | vBin] = (0xEB << 24) | (r << 16) | (g << 8) | b;
+        }
+      }
+    }
+    return lut;
+  })();
+  function qneuronColor(ampX, ampY, conf, tunneled) {
+    if (tunneled) return 0xF5FFF090 | 0;
+    const absX = ampX < 0 ? -ampX : ampX;
+    const r = clampI(60 + ampX + (conf >> 4), 16, 255);
+    const g = clampI(120 + (conf >> 3) - (absX >> 1), 30, 255);
+    const b = clampI(165 + ampY + (conf >> 4), 45, 255);
+    return (0xE8 << 24) | (r << 16) | (g << 8) | b;
+  }
+
+  class Fluid {
+    constructor(count, width, height, seed) {
+      count = count | 0; width = width || CANVAS_W; height = height || CANVAS_H;
+      seed = seed === undefined ? LATTICE_SEED : BigInt(seed);
+      this.count = count; this.width = width; this.height = height;
+      // Preserve neighbor-density calibration when the particle count differs from the
+      // original 100,000-molecule calibration: h^2 * count is invariant, so rest density
+      // stays 1.0 and the pretrained genome keeps its operating point.
+      this.h = Math.max(3.5, DEFAULT_H * Math.sqrt(100000 / count));
+      this.invH = 1 / this.h; this.h2 = this.h * this.h; this.invH2 = this.invH * this.invH;
+      this.gridW = Math.max(1, Math.ceil(width / this.h));
+      this.gridH = Math.max(1, Math.ceil(height / this.h));
+      this.gridCells = this.gridW * this.gridH;
+      this.cellCount = new Int32Array(this.gridCells);
+      this.cellStart = new Int32Array(this.gridCells + 1);
+      this.cellCursor = new Int32Array(this.gridCells);
+      this.pCell = new Int32Array(count);
+      this.px = new Float32Array(count); this.py = new Float32Array(count);
+      this.vx = new Float32Array(count); this.vy = new Float32Array(count);
+      this.sxy = new Float32Array(count * 2); this.sst = new Float32Array(count * 4);
+      this.rho = new Float32Array(count); this.rhoNear = new Float32Array(count);
+      this.colors = new Uint32Array(count);
+      this.qWords = new Int32Array(count * 2);
+      this.densityPrimed = false;
+
+      this.rockX = new Float32Array(MAX_ROCKS); this.rockY = new Float32Array(MAX_ROCKS);
+      this.rockR = new Float32Array(MAX_ROCKS); this.rockCount = 0;
+      this.rockGridW = Math.max(1, (Math.ceil(width) + ROCK_TILE_SIZE - 1) >>> ROCK_TILE_SHIFT);
+      this.rockGridH = Math.max(1, (Math.ceil(height) + ROCK_TILE_SIZE - 1) >>> ROCK_TILE_SHIFT);
+      this.rockMaskLo = new Uint32Array(this.rockGridW * this.rockGridH);
+      this.rockMaskHi = new Uint32Array(this.rockGridW * this.rockGridH);
+
+      this.gravDirX = 0; this.gravDirY = 1; this.gravScale = 1;
+      this.mouseActive = false; this.mouseX = 0; this.mouseY = 0; this.mouseDx = 0; this.mouseDy = 0;
+      this.mouseRadius = 85; this.mouseStrength = 0.85;
+
+      this.brain = new Brain();
+      this.mode = MODE_TRAIN; this.viewMode = VIEW_WATER;
+      this.trainBatchSize = 1536; this.trainLrQ4 = 12;
+      this.frameCount = 0; this.lastStepMs = 0; this.tunnelBurstCount = 0;
+      this.r2History = new Float32Array(HISTORY_LEN); this.maeHistory = new Float32Array(HISTORY_LEN);
+      this.historyCount = 0;
+
+      this.trIn = new Int32Array(IN_DIM); this.trHid = new Int32Array(HID_DIM);
+      this.trCond = new Int32Array(VEC_DIM); this.trOut = new Int32Array(OUT_DIM);
+      this.trTarget = new Int32Array(OUT_DIM); this.trNsAcc = new Float32Array(2);
+
+      const sBig = BigInt.asUintN(64, seed);
+      const r = sm64Big(sBig ^ 0xF100D5EEDn);
+      this.rngLo = Number(r & 0xFFFFFFFFn) | 0; this.rngHi = Number(r >> 32n) | 0;
+      this.brain.initHopTopology(sBig);
+      this.brain.randomize(BigInt.asUintN(64, sBig ^ 0x123456789ABCDEFn));
+      this.resetDamBreak();
+    }
+
+    // ---- 64-bit helpers for setup paths ----
+    _rngBig() { return (BigInt(this.rngHi >>> 0) << 32n) | BigInt(this.rngLo >>> 0); }
+    _setRngBig(x) { x = BigInt.asUintN(64, x); this.rngLo = Number(x & 0xFFFFFFFFn) | 0; this.rngHi = Number(x >> 32n) | 0; }
+
+    // ==================== Scene presets ====================
+    resetDamBreak() {
+      const colW = this.width * 0.48, colH = this.height * 0.86, margin = 10;
+      this.placeBlock(0, this.count, margin, this.height - margin - colH, colW, colH, 0, 0);
+    }
+    resetTwinWaves() {
+      const half = this.count >> 1, colW = this.width * 0.26, colH = this.height * 0.74, margin = 12;
+      this.placeBlock(0, half, margin, this.height - margin - colH, colW, colH, 2.2, 0);
+      this.placeBlock(half, this.count - half, this.width - margin - colW, this.height - margin - colH, colW, colH, -2.2, 0);
+    }
+    resetCascade() {
+      const blockW = this.width * 0.42, blockH = this.height * 0.50;
+      this.placeBlock(0, this.count, (this.width - blockW) * 0.5, 18, blockW, blockH, 0, 1.2);
+      this.clearRocks();
+      this.addRock(this.width * 0.50, this.height * 0.60, 62);
+      this.addRock(this.width * 0.34, this.height * 0.76, 52);
+      this.addRock(this.width * 0.66, this.height * 0.76, 52);
+    }
+    resetBasin() {
+      const margin = 10, basinH = this.height * 0.42;
+      this.placeBlock(0, this.count, margin, this.height - margin - basinH, this.width - 2 * margin, basinH, 0, 0);
+    }
+    placeBlock(start, n, x0, y0, bw, bh, ivx, ivy) {
+      if (n <= 0) return;
+      const aspect = bw / Math.max(1, bh);
+      const cols = Math.max(1, Math.ceil(Math.sqrt(n * aspect)));
+      const rows = Math.max(1, Math.ceil(n / cols));
+      const dx = bw / cols, dy = bh / rows;
+      const lastRowCount = n - (rows - 1) * cols;
+      const lastRowShift = (cols - lastRowCount) * 0.5;
+      let st = BigInt.asUintN(64, this._rngBig() ^ ((BigInt(start) * GOLDEN64) & MASK64));
+      const px = this.px, py = this.py, vx = this.vx, vy = this.vy, rho = this.rho, rn = this.rhoNear;
+      for (let k = 0; k < n; k++) {
+        const i = start + k;
+        const c = k % cols, r = (k / cols) | 0;
+        const colPos = (r === rows - 1) ? (c + lastRowShift + 0.5) : (c + 0.5);
+        st = sm64Big(st);
+        const slo = Number(st & 0xFFFFFFFFn) >>> 0, shi = Number(st >> 32n) | 0;
+        const jx = ((((slo >>> 16) & 0x3FF) + 0.5) * (1 / 1024) - 0.5) * dx * 0.65;
+        const jy = (((((slo >>> 28) | (shi << 4)) & 0x3FF) + 0.5) * (1 / 1024) - 0.5) * dy * 0.65;
+        px[i] = clampF(x0 + colPos * dx + jx, 6, this.width - 6);
+        py[i] = clampF(y0 + (r + 0.5) * dy + jy, 6, this.height - 6);
+        vx[i] = ivx; vy[i] = ivy;
+        rho[i] = NS_REST_DENSITY; rn[i] = NS_REST_DENSITY * 0.55;
+      }
+      this.densityPrimed = false;
+      this._setRngBig(st);
+    }
+
+    // ==================== Rocks: 64-bit mask as Uint32Array low/high pairs ====================
+    rebuildRockGrid() {
+      this.rockMaskLo.fill(0); this.rockMaskHi.fill(0);
+      const rgw = this.rockGridW, rgh = this.rockGridH;
+      for (let r = 0; r < this.rockCount; r++) {
+        const rx = this.rockX[r], ry = this.rockY[r];
+        const rad = this.rockR[r] + 14, rad2 = rad * rad;
+        const tx0 = Math.max(0, ((rx - rad) | 0) >> ROCK_TILE_SHIFT);
+        const tx1 = Math.min(rgw - 1, Math.max(0, ((rx + rad) | 0) >> ROCK_TILE_SHIFT));
+        const ty0 = Math.max(0, ((ry - rad) | 0) >> ROCK_TILE_SHIFT);
+        const ty1 = Math.min(rgh - 1, Math.max(0, ((ry + rad) | 0) >> ROCK_TILE_SHIFT));
+        const isHigh = r >= 32;
+        const bit = (isHigh ? (1 << (r - 32)) : (1 << r)) >>> 0;
+        for (let ty = ty0; ty <= ty1; ty++) {
+          const cy0 = ty * ROCK_TILE_SIZE, cy1 = cy0 + ROCK_TILE_SIZE;
+          const dy = ry < cy0 ? cy0 - ry : (ry > cy1 ? ry - cy1 : 0);
+          const dy2 = dy * dy;
+          const rowOff = ty * rgw;
+          for (let tx = tx0; tx <= tx1; tx++) {
+            const cx0 = tx * ROCK_TILE_SIZE, cx1 = cx0 + ROCK_TILE_SIZE;
+            const dx = rx < cx0 ? cx0 - rx : (rx > cx1 ? rx - cx1 : 0);
+            if (dx * dx + dy2 <= rad2) {
+              if (isHigh) this.rockMaskHi[rowOff + tx] = (this.rockMaskHi[rowOff + tx] | bit) >>> 0;
+              else this.rockMaskLo[rowOff + tx] = (this.rockMaskLo[rowOff + tx] | bit) >>> 0;
+            }
+          }
+        }
+      }
+    }
+    addRock(x, y, radius) {
+      if (this.rockCount >= MAX_ROCKS) return -1;
+      this.rockX[this.rockCount] = clampF(x, 10, this.width - 10);
+      this.rockY[this.rockCount] = clampF(y, 10, this.height - 10);
+      this.rockR[this.rockCount] = clampF(radius, 14, 140);
+      const idx = this.rockCount++;
+      this.rebuildRockGrid();
+      return idx;
+    }
+    removeRockAt(x, y, pad) {
+      for (let i = this.rockCount - 1; i >= 0; i--) {
+        const dx = x - this.rockX[i], dy = y - this.rockY[i], lim = this.rockR[i] + pad;
+        if (dx * dx + dy * dy <= lim * lim) {
+          this.rockCount--;
+          this.rockX[i] = this.rockX[this.rockCount]; this.rockY[i] = this.rockY[this.rockCount];
+          this.rockR[i] = this.rockR[this.rockCount];
+          this.rebuildRockGrid();
+          return true;
+        }
+      }
+      return false;
+    }
+    clearRocks() {
+      if (this.rockCount !== 0) {
+        this.rockCount = 0;
+        this.rockMaskLo.fill(0); this.rockMaskHi.fill(0);
+      }
+    }
+
+    setGravity(dirX, dirY, scale) {
+      const mag = Math.sqrt(dirX * dirX + dirY * dirY);
+      if (mag > 1e-5) { this.gravDirX = dirX / mag; this.gravDirY = dirY / mag; this.gravScale = clampF(scale, 0, 2); }
+      else { this.gravDirX = 0; this.gravDirY = 0; this.gravScale = 0; }
+    }
+    setMouseStir(active, x, y, dx, dy) {
+      this.mouseActive = active; this.mouseX = x; this.mouseY = y;
+      this.mouseDx = clampF(dx, -24, 24); this.mouseDy = clampF(dy, -24, 24);
+    }
+    setMouseRadius(r) { this.mouseRadius = clampF(r, 20, 220); }
+    setMode(m) { this.mode = m; }
+    setViewMode(v) { this.viewMode = v; }
+    setTrainBatchSize(b) { this.trainBatchSize = Math.max(128, Math.min(8192, b)); }
+    setTrainLrQ4(l) { this.trainLrQ4 = Math.max(1, Math.min(32, l)); }
+
+    // ==================== Spatial grid (counting sort) ====================
+    buildSpatialGrid() {
+      const n = this.count, px = this.px, py = this.py, vx = this.vx, vy = this.vy;
+      const rho = this.rho, rn = this.rhoNear;
+      const sxy = this.sxy, sst = this.sst;
+      const cellCount = this.cellCount, cellStart = this.cellStart, cellCursor = this.cellCursor, pCell = this.pCell;
+      const gw = this.gridW, gh = this.gridH, gw1 = gw - 1, gh1 = gh - 1, ih = this.invH;
+      cellCount.fill(0);
+      for (let i = 0; i < n; i++) {
+        const cx = clampI((px[i] * ih) | 0, 0, gw1);
+        const cy = clampI((py[i] * ih) | 0, 0, gh1);
+        const cell = cy * gw + cx;
+        pCell[i] = cell;
+        cellCount[cell]++;
+      }
+      let sum = 0;
+      const cells = this.gridCells;
+      for (let c = 0; c < cells; c++) { cellStart[c] = sum; cellCursor[c] = sum; sum += cellCount[c]; }
+      cellStart[cells] = sum;
+      for (let i = 0; i < n; i++) {
+        const dst = cellCursor[pCell[i]]++;
+        const d2 = dst << 1, d4 = dst << 2;
+        sxy[d2] = px[i]; sxy[d2 + 1] = py[i];
+        sst[d4] = vx[i]; sst[d4 + 1] = vy[i]; sst[d4 + 2] = rho[i]; sst[d4 + 3] = rn[i];
+      }
+    }
+
+    primeDensities() {
+      const gw = this.gridW, gw1 = gw - 1, gh1 = this.gridH - 1;
+      const ih = this.invH, rh2 = this.h2, iH2 = this.invH2;
+      const sxy = this.sxy, sst = this.sst, lcs = this.cellStart;
+      for (let si = 0; si < this.count; si++) {
+        const i2 = si << 1;
+        const xi = sxy[i2], yi = sxy[i2 + 1];
+        const cx = clampI((xi * ih) | 0, 0, gw1), cy = clampI((yi * ih) | 0, 0, gh1);
+        const x0 = Math.max(0, cx - 1), x1 = Math.min(gw1, cx + 1);
+        const y0 = Math.max(0, cy - 1), y1 = Math.min(gh1, cy + 1);
+        let dSum = 0, dnSum = 0;
+        for (let ny = y0; ny <= y1; ny++) {
+          const rowOff = ny * gw;
+          const cs = lcs[rowOff + x0], ce = lcs[rowOff + x1 + 1];
+          const cn = ce - cs;
+          if (cn <= 0) continue;
+          const stride = cn > MAX_STRIP_SAMPLES ? Math.ceil(cn / MAX_STRIP_SAMPLES) : 1;
+          const scale = stride;
+          const sj0 = stride === 1 ? cs : cs + (si % stride);
+          for (let sj = sj0; sj < ce; sj += stride) {
+            if (sj === si) continue;
+            const j2 = sj << 1;
+            const dx = xi - sxy[j2], dy = yi - sxy[j2 + 1];
+            const d2 = dx * dx + dy * dy;
+            if (d2 < rh2) {
+              const u = 1 - d2 * iH2, u2 = u * u * scale;
+              dSum += u2; dnSum += u2 * u;
+            }
+          }
+        }
+        const i4 = si << 2;
+        sst[i4 + 2] = dSum; sst[i4 + 3] = dnSum;
+      }
+      this.densityPrimed = true;
+    }
+
+    // ==================== Sensory fiber gather + NS teacher target ====================
+    gatherSensoryFibers(si, inQ7, nsOut) {
+      const gw = this.gridW, gw1 = gw - 1, gh1 = this.gridH - 1;
+      const ih = this.invH, rh2 = this.h2, iH2 = this.invH2;
+      const sxy = this.sxy, sst = this.sst, lcs = this.cellStart;
+      const i2 = si << 1, i4 = si << 2;
+      const xi = sxy[i2], yi = sxy[i2 + 1];
+      const vxi = sst[i4], vyi = sst[i4 + 1], ri = sst[i4 + 2], rni = sst[i4 + 3];
+      const cx = clampI((xi * ih) | 0, 0, gw1), cy = clampI((yi * ih) | 0, 0, gh1);
+      const x0 = Math.max(0, cx - 1), x1 = Math.min(gw1, cx + 1);
+      const y0 = Math.max(0, cy - 1), y1 = Math.min(gh1, cy + 1);
+      let g1x = 0, g1y = 0, grx = 0, gry = 0, g2x = 0, g2y = 0, vxSum = 0, vySum = 0, wSum = 0;
+      let nsPx = 0, nsPy = 0;
+      const wantNs = nsOut !== null;
+      const pi = wantNs ? Math.max(0, ri - NS_REST_DENSITY) : 0;
+      for (let ny = y0; ny <= y1; ny++) {
+        const rowOff = ny * gw;
+        const cs = lcs[rowOff + x0], ce = lcs[rowOff + x1 + 1];
+        const cn = ce - cs;
+        if (cn <= 0) continue;
+        const stride = cn > MAX_STRIP_SAMPLES ? Math.ceil(cn / MAX_STRIP_SAMPLES) : 1;
+        const scale = stride;
+        const sj0 = stride === 1 ? cs : cs + (si % stride);
+        for (let sj = sj0; sj < ce; sj += stride) {
+          if (sj === si) continue;
+          const j2 = sj << 1;
+          const dx = xi - sxy[j2], dy = yi - sxy[j2 + 1];
+          const d2 = dx * dx + dy * dy;
+          if (d2 < rh2) {
+            const u = 1 - d2 * iH2, us = u * scale, u2s = u * us, u3s = u * u2s;
+            const j4 = sj << 2;
+            const u2dx = u2s * dx, u2dy = u2s * dy;
+            g1x += u2dx; g1y += u2dy;
+            const rj = sst[j4 + 2], rSum = ri + rj;
+            grx += rSum * u2dx; gry += rSum * u2dy;
+            const g2w = (rni + sst[j4 + 3]) * u3s;
+            g2x += g2w * dx; g2y += g2w * dy;
+            vxSum += us * (sst[j4] - vxi); vySum += us * (sst[j4 + 1] - vyi);
+            wSum += us;
+            if (wantNs) {
+              const pj = Math.max(0, rj - NS_REST_DENSITY);
+              const pPair = (pi + pj) * u2s;
+              nsPx += pPair * dx; nsPy += pPair * dy;
+            }
+          }
+        }
+      }
+      const halfIh = 0.5 * ih;
+      g1x *= ih; g1y *= ih; grx *= halfIh; gry *= halfIh; g2x *= halfIh; g2y *= halfIh;
+      const invW = 1 / (wSum + 1);
+      vxSum *= invW; vySum *= invW;
+      inQ7[0] = quantQ7(ri * Q_RHO); inQ7[1] = quantQ7(rni * Q_RHONEAR);
+      inQ7[2] = quantQ7(g1x * Q_G1); inQ7[3] = quantQ7(g1y * Q_G1);
+      inQ7[4] = quantQ7(grx * Q_GR); inQ7[5] = quantQ7(gry * Q_GR);
+      inQ7[6] = quantQ7(g2x * Q_G2); inQ7[7] = quantQ7(g2y * Q_G2);
+      inQ7[8] = quantQ7(vxSum * Q_DV); inQ7[9] = quantQ7(vySum * Q_DV);
+      inQ7[10] = quantQ7(this.gravDirX * this.gravScale * Q_GRAV);
+      inQ7[11] = quantQ7(this.gravDirY * this.gravScale * Q_GRAV);
+      if (wantNs) {
+        nsPx *= halfIh; nsPy *= halfIh;
+        nsOut[0] = clampF(NS_STIFFNESS * nsPx + NS_NEAR_STIFFNESS * g2x + NS_VISCOSITY * vxSum + this.gravDirX * this.gravScale * NS_GRAVITY_MAG, -NS_ACCEL_CLAMP, NS_ACCEL_CLAMP);
+        nsOut[1] = clampF(NS_STIFFNESS * nsPy + NS_NEAR_STIFFNESS * g2y + NS_VISCOSITY * vySum + this.gravDirY * this.gravScale * NS_GRAVITY_MAG, -NS_ACCEL_CLAMP, NS_ACCEL_CLAMP);
+      }
+    }
+
+    // ==================== Online mini-batch training ====================
+    trainMiniBatch() {
+      const batch = Math.min(this.trainBatchSize, this.count);
+      const nsAcc = this.trNsAcc, trIn = this.trIn, trHid = this.trHid, trOut = this.trOut, trTarget = this.trTarget;
+      const brain = this.brain;
+      let sumErrAbs = 0, sumSqErr = 0, sumDot = 0, sumP2 = 0, sumT2 = 0;
+      let sumTx = 0, sumTy = 0, sumTx2 = 0, sumTy2 = 0;
+      let stLo = this.rngLo, stHi = this.rngHi;
+      const effLr = this.lastR2 > 0.96 ? Math.max(2, this.trainLrQ4 >> 2)
+                  : this.lastR2 > 0.88 ? Math.max(4, this.trainLrQ4 >> 1) : this.trainLrQ4;
+      const invScale = INV_ACCEL_Q_SCALE;
+      for (let b = 0; b < batch; b++) {
+        sm64(stLo, stHi); stLo = rngLo; stHi = rngHi;
+        const v = (stHi >>> 0) * 65536 + (stLo >>> 16);
+        const si = v % this.count;
+        this.gatherSensoryFibers(si, trIn, nsAcc);
+        brain.forward(trIn, trHid, this.trCond, trOut);
+        const tAx = clampI(symRound(nsAcc[0] * ACCEL_Q_SCALE), -512, 512);
+        const tAy = clampI(symRound(nsAcc[1] * ACCEL_Q_SCALE), -512, 512);
+        trTarget[0] = tAx; trTarget[1] = tAy;
+        const pxVal = trOut[0] * invScale, pyVal = trOut[1] * invScale;
+        const txVal = tAx * invScale, tyVal = tAy * invScale;
+        const ex = txVal - pxVal, ey = tyVal - pyVal;
+        sumErrAbs += Math.abs(ex) + Math.abs(ey);
+        sumSqErr += ex * ex + ey * ey;
+        sumDot += pxVal * txVal + pyVal * tyVal;
+        sumP2 += pxVal * pxVal + pyVal * pyVal;
+        sumT2 += txVal * txVal + tyVal * tyVal;
+        sumTx += txVal; sumTy += tyVal; sumTx2 += txVal * txVal; sumTy2 += tyVal * tyVal;
+        brain.credit(trIn, trHid, trOut, trTarget, effLr, 15);
+      }
+      this.rngLo = stLo; this.rngHi = stHi;
+      brain.trainSteps += batch;
+      const meanTx = sumTx / batch, meanTy = sumTy / batch;
+      const varT = Math.max(1e-6, (sumTx2 - batch * meanTx * meanTx) + (sumTy2 - batch * meanTy * meanTy));
+      brain.lastR2 = Math.fround(Math.max(-1, 1 - sumSqErr / varT));
+      brain.lastCosine = Math.fround(sumDot / (Math.sqrt(sumP2 * sumT2) + 1e-8));
+      brain.lastMae = Math.fround(sumErrAbs / (2 * batch));
+      this.recordHistory(brain.lastR2, brain.lastMae);
+    }
+
+    evaluateAccuracyProbe(sampleCount) {
+      const batch = Math.min(sampleCount, this.count);
+      const nsAcc = this.trNsAcc, trIn = this.trIn, trHid = this.trHid, trOut = this.trOut, brain = this.brain;
+      let sumErrAbs = 0, sumSqErr = 0, sumDot = 0, sumP2 = 0, sumT2 = 0;
+      let sumTx = 0, sumTy = 0, sumTx2 = 0, sumTy2 = 0;
+      let stLo = this.rngLo ^ 0x55AA55AA, stHi = this.rngHi;
+      const invScale = INV_ACCEL_Q_SCALE;
+      for (let b = 0; b < batch; b++) {
+        sm64(stLo, stHi); stLo = rngLo; stHi = rngHi;
+        const v = (stHi >>> 0) * 65536 + (stLo >>> 16);
+        const si = v % this.count;
+        this.gatherSensoryFibers(si, trIn, nsAcc);
+        brain.forward(trIn, trHid, this.trCond, trOut);
+        const pxVal = trOut[0] * invScale, pyVal = trOut[1] * invScale;
+        const txVal = nsAcc[0], tyVal = nsAcc[1];
+        const ex = txVal - pxVal, ey = tyVal - pyVal;
+        sumErrAbs += Math.abs(ex) + Math.abs(ey);
+        sumSqErr += ex * ex + ey * ey;
+        sumDot += pxVal * txVal + pyVal * tyVal;
+        sumP2 += pxVal * pxVal + pyVal * pyVal;
+        sumT2 += txVal * txVal + tyVal * tyVal;
+        sumTx += txVal; sumTy += tyVal; sumTx2 += txVal * txVal; sumTy2 += tyVal * tyVal;
+      }
+      const meanTx = sumTx / batch, meanTy = sumTy / batch;
+      const varT = Math.max(1e-6, (sumTx2 - batch * meanTx * meanTx) + (sumTy2 - batch * meanTy * meanTy));
+      brain.lastR2 = Math.fround(Math.max(-1, 1 - sumSqErr / varT));
+      brain.lastCosine = Math.fround(sumDot / (Math.sqrt(sumP2 * sumT2) + 1e-8));
+      brain.lastMae = Math.fround(sumErrAbs / (2 * batch));
+    }
+
+    recordHistory(r2, mae) {
+      if (this.historyCount < HISTORY_LEN) {
+        this.r2History[this.historyCount] = r2; this.maeHistory[this.historyCount] = mae; this.historyCount++;
+      } else {
+        this.r2History.copyWithin(0, 1); this.maeHistory.copyWithin(0, 1);
+        this.r2History[HISTORY_LEN - 1] = r2; this.maeHistory[HISTORY_LEN - 1] = mae;
+      }
+    }
+
+    // ==================== One full simulation step ====================
+    step() {
+      const t0 = now();
+      this.buildSpatialGrid();
+      if (!this.densityPrimed) this.primeDensities();
+      if (this.mode === MODE_TRAIN) this.trainMiniBatch();
+      else if (this.mode === MODE_NEURAL && (this.frameCount % 20 === 0)) this.evaluateAccuracyProbe(192);
+      if (this.mode === MODE_NS_REFERENCE) this.stepAllNs();
+      else this.stepAllNeural();
+      this.frameCount++;
+      this.lastStepMs = now() - t0;
+    }
+
+    stepAllNeural() {
+      const gravXQ7 = quantQ7(this.gravDirX * this.gravScale * Q_GRAV);
+      const gravYQ7 = quantQ7(this.gravDirY * this.gravScale * Q_GRAV);
+      let tunnels = 0;
+      for (let si = 0; si < this.count; si++) {
+        const i2 = si << 1, i4 = si << 2;
+        const xi = this.sxy[i2], yi = this.sxy[i2 + 1];
+        const vxi = this.sst[i4], vyi = this.sst[i4 + 1], ri = this.sst[i4 + 2], rni = this.sst[i4 + 3];
+        const res = this._gather(si, xi, yi, vxi, vyi, ri, rni);
+        this.rho[si] = res.d; this.rhoNear[si] = res.dn;
+        // _gather already applies ih / halfIh, exactly like FiberFluid.stepNeuralSlice's kG1/kGR/kG2.
+        const packed = this.brain.evalPacked(quantQ7(ri * Q_RHO), quantQ7(rni * Q_RHONEAR),
+          quantQ7(res.g1x * Q_G1), quantQ7(res.g1y * Q_G1),
+          quantQ7(res.grx * Q_GR), quantQ7(res.gry * Q_GR),
+          quantQ7(res.g2x * Q_G2), quantQ7(res.g2y * Q_G2),
+          quantQ7(res.vx * Q_DV), quantQ7(res.vy * Q_DV),
+          gravXQ7, gravYQ7);
+        const ax = ((packed << 16) >> 16) * INV_ACCEL_Q_SCALE;
+        const ay = (packed >> 16) * INV_ACCEL_Q_SCALE;
+        tunnels += this._integrate(si, xi, yi, vxi, vyi, ax, ay, res.d);
+      }
+      this.tunnelBurstCount = tunnels;
+    }
+
+    stepAllNs() {
+      let tunnels = 0;
+      for (let si = 0; si < this.count; si++) {
+        const i2 = si << 1, i4 = si << 2;
+        const xi = this.sxy[i2], yi = this.sxy[i2 + 1];
+        const vxi = this.sst[i4], vyi = this.sst[i4 + 1], ri = this.sst[i4 + 2], rni = this.sst[i4 + 3];
+        const res = this._gather(si, xi, yi, vxi, vyi, ri, rni);
+        this.rho[si] = res.d; this.rhoNear[si] = res.dn;
+        // _gather already applies halfIh to nsx/nsy/g2x/g2y (like gatherSensoryFibers' teacher).
+        const ax = clampF(NS_STIFFNESS * res.nsx + NS_NEAR_STIFFNESS * res.g2x + NS_VISCOSITY * res.vx + this.gravDirX * this.gravScale * NS_GRAVITY_MAG, -NS_ACCEL_CLAMP, NS_ACCEL_CLAMP);
+        const ay = clampF(NS_STIFFNESS * res.nsy + NS_NEAR_STIFFNESS * res.g2y + NS_VISCOSITY * res.vy + this.gravDirY * this.gravScale * NS_GRAVITY_MAG, -NS_ACCEL_CLAMP, NS_ACCEL_CLAMP);
+        tunnels += this._integrate(si, xi, yi, vxi, vyi, ax, ay, res.d);
+      }
+      this.tunnelBurstCount = tunnels;
+    }
+
+    // Neighbor gather shared by both engines. Returns a scratch object (preallocated, no GC).
+    _gather(si, xi, yi, vxi, vyi, ri, rni) {
+      const gw = this.gridW, gw1 = gw - 1, gh1 = this.gridH - 1;
+      const ih = this.invH, rh2 = this.h2, iH2 = this.invH2;
+      const sxy = this.sxy, sst = this.sst, lcs = this.cellStart;
+      const cx = clampI((xi * ih) | 0, 0, gw1), cy = clampI((yi * ih) | 0, 0, gh1);
+      const x0 = Math.max(0, cx - 1), x1 = Math.min(gw1, cx + 1);
+      const y0 = Math.max(0, cy - 1), y1 = Math.min(gh1, cy + 1);
+      let g1x = 0, g1y = 0, grx = 0, gry = 0, g2x = 0, g2y = 0, vxSum = 0, vySum = 0, wSum = 0;
+      let dNew = 0, dnNew = 0, nsPx = 0, nsPy = 0;
+      const pi = Math.max(0, ri - NS_REST_DENSITY);
+      const wantNs = this.mode === MODE_NS_REFERENCE;
+      for (let ny = y0; ny <= y1; ny++) {
+        const rowOff = ny * gw;
+        const cs = lcs[rowOff + x0], ce = lcs[rowOff + x1 + 1];
+        const cn = ce - cs;
+        if (cn <= 0) continue;
+        const stride = cn > MAX_STRIP_SAMPLES ? Math.ceil(cn / MAX_STRIP_SAMPLES) : 1;
+        const scale = stride;
+        const sj0 = stride === 1 ? cs : cs + (si % stride);
+        for (let sj = sj0; sj < ce; sj += stride) {
+          if (sj === si) continue;
+          const j2 = sj << 1;
+          const dx = xi - sxy[j2], dy = yi - sxy[j2 + 1];
+          const d2 = dx * dx + dy * dy;
+          if (d2 < rh2) {
+            const u = 1 - d2 * iH2, us = u * scale, u2s = u * us, u3s = u * u2s;
+            const j4 = sj << 2;
+            dNew += u2s; dnNew += u3s;
+            const u2dx = u2s * dx, u2dy = u2s * dy;
+            g1x += u2dx; g1y += u2dy;
+            const rSum = ri + sst[j4 + 2];
+            grx += rSum * u2dx; gry += rSum * u2dy;
+            const g2w = (rni + sst[j4 + 3]) * u3s;
+            g2x += g2w * dx; g2y += g2w * dy;
+            vxSum += us * (sst[j4] - vxi); vySum += us * (sst[j4 + 1] - vyi);
+            wSum += us;
+            if (wantNs) {
+              const pj = Math.max(0, sst[j4 + 2] - NS_REST_DENSITY);
+              const pPair = (pi + pj) * u2s;
+              nsPx += pPair * dx; nsPy += pPair * dy;
+            }
+          }
+        }
+      }
+      const halfIh = 0.5 * ih;
+      let o = this._out || (this._out = { g1x: 0, g1y: 0, grx: 0, gry: 0, g2x: 0, g2y: 0, vx: 0, vy: 0, d: 0, dn: 0, nsx: 0, nsy: 0 });
+      const invW = 1 / (wSum + 1);
+      o.d = dNew; o.dn = dnNew;
+      o.g1x = g1x * ih; o.g1y = g1y * ih;
+      o.grx = grx * halfIh; o.gry = gry * halfIh;
+      o.g2x = g2x * halfIh; o.g2y = g2y * halfIh;
+      o.vx = vxSum * invW; o.vy = vySum * invW;
+      o.nsx = nsPx * halfIh; o.nsy = nsPy * halfIh;
+      return o;
+    }
+
+    _integrate(si, xi, yi, vxi, vyi, ax, ay, dNew) {
+      let nvx = vxi + ax * DT, nvy = vyi + ay * DT;
+      if (this.mouseActive) {
+        const mdx = xi - this.mouseX, mdy = yi - this.mouseY;
+        const md2 = mdx * mdx + mdy * mdy, mRad = this.mouseRadius;
+        if (md2 < mRad * mRad && md2 > 1e-4) {
+          const md = Math.sqrt(md2);
+          const falloff = 1 - md / mRad, f2 = falloff * falloff, invMd = 1 / md;
+          nvx += this.mouseDx * f2 * this.mouseStrength + (mdx * invMd) * f2 * 0.65;
+          nvy += this.mouseDy * f2 * this.mouseStrength + (mdy * invMd) * f2 * 0.65;
+        }
+      }
+      nvx *= 0.992; nvy *= 0.992;
+      let sp2 = nvx * nvx + nvy * nvy;
+      if (sp2 > MAX_SPEED2) { const invS = MAX_SPEED / Math.sqrt(sp2); nvx *= invS; nvy *= invS; sp2 = MAX_SPEED2; }
+      let x = xi + nvx * DT, y = yi + nvy * DT;
+      if (this.rockCount > 0) {
+        const rtx = (x | 0) >> ROCK_TILE_SHIFT, rty = (y | 0) >> ROCK_TILE_SHIFT;
+        if (rtx >= 0 && rtx < this.rockGridW && rty >= 0 && rty < this.rockGridH) {
+          const ti = rty * this.rockGridW + rtx;
+          let lo = this.rockMaskLo[ti], hi = this.rockMaskHi[ti];
+          while ((lo | hi) !== 0) {
+            let r;
+            if (lo !== 0) { r = 31 - Math.clz32(lo & -lo); lo = (lo & (lo - 1)) >>> 0; }
+            else { r = 32 + 31 - Math.clz32(hi & -hi); hi = (hi & (hi - 1)) >>> 0; }
+            const rx = x - this.rockX[r], ry = y - this.rockY[r];
+            const rad = this.rockR[r] + 2;
+            const d2 = rx * rx + ry * ry;
+            if (d2 < rad * rad) {
+              const d = d2 > 1e-6 ? Math.sqrt(d2) : 0.001;
+              const invD = 1 / d, nx = rx * invD, ny = ry * invD;
+              x = this.rockX[r] + nx * rad; y = this.rockY[r] + ny * rad;
+              const vn = nvx * nx + nvy * ny;
+              if (vn < 0) { nvx = (nvx - 1.45 * vn * nx) * 0.96; nvy = (nvy - 1.45 * vn * ny) * 0.96; }
+            }
+          }
+        }
+      }
+      const minB = 4, maxX = this.width - 4, maxY = this.height - 4;
+      if (x < minB) { x = minB; nvx = Math.max(nvx, -nvx * 0.45); }
+      else if (x > maxX) { x = maxX; nvx = Math.min(nvx, -nvx * 0.45); }
+      if (y < minB) { y = minB; nvy = Math.max(nvy, -nvy * 0.45); }
+      else if (y > maxY) { y = maxY; nvy = Math.min(nvy, -nvy * 0.45); }
+      this.px[si] = x; this.py[si] = y; this.vx[si] = nvx; this.vy[si] = nvy;
+
+      const ampX = clampI((nvx * 14) | 0, -127, 127);
+      const ampY = clampI((nvy * 14) | 0, -127, 127);
+      const qPhase = clampI(((dNew - NS_REST_DENSITY) * 1800) | 0, -16000, 16000);
+      const conf = clampI((dNew * 200) | 0, 0, 1023);
+      const tunneled = (sp2 > 30) || (dNew < 0.72 && sp2 > 10);
+      const flags = 0x04 | (tunneled ? 0x02 : 0);
+      const off = si << 1;
+      this.qWords[off] = (ampX & 0xFF) | ((ampY & 0xFF) << 8) | (qPhase << 16);
+      this.qWords[off + 1] = (this.qWords[off + 1] & 0xFFFC0000) | (conf & 0x3FF) | (flags << 15);
+      if (this.viewMode === VIEW_WATER) {
+        const dBin = clampI(((dNew - 0.70) * 3.5) | 0, 0, 15);
+        const vBin = Math.min(15, (sp2 * 0.48) | 0);
+        this.colors[si] = WATER_COLOR_LUT[(tunneled ? 256 : 0) | (dBin << 4) | vBin];
+      } else {
+        this.colors[si] = qneuronColor(ampX, ampY, conf, tunneled);
+      }
+      return tunneled ? 1 : 0;
+    }
+
+    // ==================== Genome save / load ====================
+    loadBrainBytes(bytes) {
+      const g = FFL3.decode(bytes);
+      if (g.magic !== BRAIN_MAGIC) throw new Error("Invalid FiberFluid brain file magic (expected FFL3)");
+      if (g.scalarDim !== SCALAR_DIM || g.vecDim !== VEC_DIM || g.hidDim !== HID_DIM || g.hops !== HOPS) throw new Error("Incompatible FiberFluid brain geometry");
+      this.brain.loadGenome(g);
+      return g;
+    }
+    saveBrainBytes() { return FFL3.encode(this.brain.toGenome()); }
+    randomizeBrain(seed) { this.brain.randomize(seed === undefined ? this._rngBig() : seed); }
+  }
+
+  // monotonic clock that works in browser and Node
+  const now = (typeof performance !== "undefined" && performance.now) ? () => performance.now() : () => Date.now();
+
+  return {
+    CANVAS_W, CANVAS_H, MODE_NEURAL, MODE_TRAIN, MODE_NS_REFERENCE, VIEW_WATER, VIEW_QNEURON,
+    SCALAR_DIM, VEC_DIM, IN_DIM, HID_DIM, HOPS, OUT_DIM, BRAIN_MAGIC, DEFAULT_H, MAX_ROCKS, MAX_STRIP_SAMPLES,
+    HISTORY_LEN, DEFAULTS, BRAIN_B64, TANH64_LUT,
+    clampI, clampF, symShift, symShift4, symShift5, symShift6, symShift7,
+    intTanh64Fast, quantQ7, symRound, sm64Big, sm64, b64decode,
+    getRng() { return [rngLo, rngHi]; }, setRng(lo, hi) { rngLo = lo; rngHi = hi; },
+    Brain, Fluid, FFL3, WATER_COLOR_LUT, qneuronColor, now
+  };
+})();
+globalThis.FW = FW;
+/*==FW_CORE_END==*/
+
+/* ==================== WebGL2 application layer (DOM + GPU only) ==================== */
+(function app() {
+  "use strict";
+  const F = FW;
+  const WORLD_W = F.CANVAS_W, WORLD_H = F.CANVAS_H;
+  const canvas = document.getElementById("gl");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false });
+  const fallback = document.getElementById("fallback");
+  if (!gl) { fallback.style.display = "flex"; return; }
+
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    badge: $("badge"), modeLine: $("modeLine"), statSpeed: $("statSpeed"), statFit: $("statFit"),
+    statTrain: $("statTrain"), statView: $("statView"), graph: $("graph"), hud: $("hud"), help: $("help"),
+    inspector: $("inspector"), hexdump: $("hexdump"), params: $("params"), banner: $("banner"),
+    buttons: $("buttons"), countLabel: $("countLabel"), fileInput: $("fileInput")
+  };
+  const gctx = ui.graph.getContext("2d");
+
+  const state = {
+    count: (window.innerWidth < 820 ? F.DEFAULTS.narrowCount : F.DEFAULTS.desktopCount),
+    fluid: null, paused: false, showHud: true, showInspector: false,
+    gravityPreset: 0, placeRockRadius: 56, autoGraduate: false, autoGraduated: false,
+    preset: 1, dropletSize: 6.5, drag: false, lastX: 0, lastY: 0, mx: 800, my: 450,
+    fps: 60, simMs: 8, drawMs: 2, bannerUntil: 0, paramEls: null, lastInspect: 0
+  };
+
+  // ---------------------------------------------------------------- shaders
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(s);
+      console.error("FiberWater shader error: " + log);
+      throw new Error(log);
+    }
+    return s;
+  }
+  function link(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(p);
+      console.error("FiberWater link error: " + log);
+      throw new Error(log);
+    }
+    return p;
+  }
+
+  const POINT_VS = `#version 300 es
+    layout(location=0) in float aX;
+    layout(location=1) in float aY;
+    layout(location=2) in vec4 aColor;
+    uniform vec2 uWorld;
+    uniform float uPointSize;
+    out vec4 vColor;
+    void main() {
+      vec2 clip = vec2(aX, aY) / uWorld * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      gl_PointSize = uPointSize;
+      vColor = aColor;
+    }`;
+  const POINT_FS = `#version 300 es
+    precision mediump float;
+    in vec4 vColor;
+    out vec4 outColor;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float d2 = dot(p, p);
+      if (d2 >= 1.0) discard;
+      float alpha = clamp((1.0 - d2) * 1.45, 0.0, 1.0);
+      float spec = max(0.0, 1.0 - distance(p, vec2(-0.28, -0.28)) * 1.65);
+      float lum = clamp(220.0 + spec * 35.0, 0.0, 255.0) / 255.0;
+      outColor = vec4(min(vec3(1.0), vColor.rgb * lum + spec * 0.22), alpha * vColor.a);
+    }`;
+
+  const ROCK_VS = `#version 300 es
+    layout(location=0) in vec2 aCorner;
+    layout(location=1) in vec2 iCenter;
+    layout(location=2) in float iRadius;
+    uniform vec2 uWorld;
+    out vec2 vLocal;
+    void main() {
+      vec2 world = iCenter + aCorner * iRadius;
+      vec2 clip = world / uWorld * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      vLocal = aCorner;
+    }`;
+  const ROCK_FS = `#version 300 es
+    precision mediump float;
+    in vec2 vLocal;
+    uniform float uRing;
+    out vec4 outColor;
+    void main() {
+      float d = length(vLocal);
+      if (uRing > 0.5) {
+        float band = smoothstep(0.03, 0.0, abs(d - 0.94));
+        if (band <= 0.0) discard;
+        outColor = vec4(0.42, 0.91, 1.0, band * 0.55);
+        return;
+      }
+      if (d > 1.0) discard;
+      float z = sqrt(max(0.0, 1.0 - d * d));
+      vec3 n = vec3(vLocal, z);
+      vec3 L = normalize(vec3(-0.45, -0.55, 0.7));
+      float diff = max(dot(n, L), 0.0);
+      vec3 base = mix(vec3(0.14, 0.18, 0.25), vec3(0.34, 0.40, 0.48), diff);
+      float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
+      base += spec * vec3(0.45, 0.55, 0.65);
+      float rim = smoothstep(1.0, 0.72, d);
+      outColor = vec4(base * (0.55 + 0.45 * rim), 1.0);
+    }`;
+
+  const pointProg = link(POINT_VS, POINT_FS);
+  const rockProg = link(ROCK_VS, ROCK_FS);
+  const U = {
+    pWorld: gl.getUniformLocation(pointProg, "uWorld"),
+    pSize: gl.getUniformLocation(pointProg, "uPointSize"),
+    rWorld: gl.getUniformLocation(rockProg, "uWorld"),
+    rRing: gl.getUniformLocation(rockProg, "uRing")
+  };
+
+  // ---------------------------------------------------------------- buffers
+  let pointVao = null, posXBuf = null, posYBuf = null, colBuf = null, colorBytes = null;
+  let rockVao = null, quadBuf = null, instBuf = null, instData = null;
+
+  function makePointBuffers(n) {
+    if (pointVao) gl.deleteVertexArray(pointVao);
+    if (posXBuf) { gl.deleteBuffer(posXBuf); gl.deleteBuffer(posYBuf); gl.deleteBuffer(colBuf); }
+    pointVao = gl.createVertexArray();
+    gl.bindVertexArray(pointVao);
+    posXBuf = gl.createBuffer(); posYBuf = gl.createBuffer(); colBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posXBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, posYBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, n * 4, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.bindVertexArray(null);
+    colorBytes = new Uint8Array(n * 4);
+  }
+
+  function makeRockBuffers() {
+    if (rockVao) gl.deleteVertexArray(rockVao);
+    if (quadBuf) { gl.deleteBuffer(quadBuf); gl.deleteBuffer(instBuf); }
+    rockVao = gl.createVertexArray();
+    gl.bindVertexArray(rockVao);
+    quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    instData = new Float32Array((F.MAX_ROCKS + 1) * 3);
+    gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 12, 0);
+    gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 12, 8);
+    gl.vertexAttribDivisor(2, 1);
+    gl.bindVertexArray(null);
+  }
+
+  // ---------------------------------------------------------------- scene / fluid lifecycle
+  function addPresetRocks() {
+    const f = state.fluid;
+    if (state.preset === 1) { f.addRock(WORLD_W * 0.58, WORLD_H * 0.78, 64); f.addRock(WORLD_W * 0.78, WORLD_H * 0.68, 52); }
+    else if (state.preset === 2) { f.addRock(WORLD_W * 0.50, WORLD_H * 0.78, 58); }
+  }
+  function applyPreset(n) {
+    const f = state.fluid;
+    state.preset = n;
+    f.clearRocks();
+    if (n === 1) { f.resetDamBreak(); addPresetRocks(); banner("Preset 1: Dam Break into Rocks"); }
+    else if (n === 2) { f.resetTwinWaves(); addPresetRocks(); banner("Preset 2: Twin Colliding Waves"); }
+    else if (n === 3) { f.resetCascade(); banner("Preset 3: Waterfall Cascade over Rocks"); }
+    else { f.resetBasin(); banner("Preset 4: Calm Basin (right-click rocks, left-drag splash)"); }
+    state.autoGraduated = false;
+  }
+  function newFluid(count) {
+    state.count = count;
+    const f = new F.Fluid(count, WORLD_W, WORLD_H);
+    f.loadBrainBytes(F.b64decode(F.BRAIN_B64));
+    f.setMode(F.MODE_NEURAL);
+    state.fluid = f;
+    applyGravity();
+    state.dropletSize = Math.max(5, Math.min(14, 8.5 * Math.sqrt(20000 / count)));
+    state.autoGraduated = false; state.autoGraduate = false;
+    applyPreset(state.preset);
+    makePointBuffers(count);
+    for (const b of document.querySelectorAll("[data-count]")) b.classList.toggle("on", Number(b.dataset.count) === count);
+    ui.countLabel.textContent = count.toLocaleString() + " drops";
+    setBadge(); updateInspector(true);
+  }
+
+  // ---------------------------------------------------------------- badge / banner / stats
+  function setBadge() {
+    const m = state.fluid.mode;
+    ui.badge.className = "panel " + (m === F.MODE_NEURAL ? "neural" : m === F.MODE_TRAIN ? "train" : "ns");
+    ui.badge.textContent = m === F.MODE_NEURAL ? "MODE_NEURAL \u2014 NS TEACHER OFF (193 BYTES)"
+      : m === F.MODE_TRAIN ? "MODE_TRAIN \u2014 LEARNING ONLINE FROM RANDOM WEIGHTS"
+      : "MODE_NS_REFERENCE \u2014 NAVIER-STOKES GROUND TRUTH";
+    ui.modeLine.textContent = "Engine : " + (m === F.MODE_NEURAL ? "PURE FIBERBRAIN WATER (NS Teacher OFF)"
+      : m === F.MODE_TRAIN ? "LIVE ONLINE TRAINING (NS Teacher ON)" : "NAVIER-STOKES REFERENCE (Ground Truth)");
+    ui.modeLine.style.color = m === F.MODE_NEURAL ? "#50f5b9" : m === F.MODE_TRAIN ? "#ffd25a" : "#87c3ff";
+  }
+  function banner(msg) {
+    ui.banner.textContent = msg;
+    ui.banner.style.display = "block";
+    state.bannerUntil = performance.now() + 3200;
+  }
+  function gravityLabel() { return ["DOWN", "RIGHT-TILT", "LEFT-TILT", "ZERO-G", "UP"][state.gravityPreset]; }
+  function applyGravity() {
+    const f = state.fluid;
+    if (state.gravityPreset === 0) f.setGravity(0, 1, 1);
+    else if (state.gravityPreset === 1) f.setGravity(0.55, 0.85, 1);
+    else if (state.gravityPreset === 2) f.setGravity(-0.55, 0.85, 1);
+    else if (state.gravityPreset === 3) f.setGravity(0, 0, 0);
+    else f.setGravity(0, -1, 1);
+  }
+  function updateStats(now) {
+    const f = state.fluid, b = f.brain;
+    ui.statSpeed.textContent = "Speed  : " + state.fps.toFixed(1) + " FPS  |  Sim: " + state.simMs.toFixed(1)
+      + " ms  |  Draw: " + state.drawMs.toFixed(1) + " ms";
+    ui.statFit.textContent = "NS Fit : R2 = " + b.lastR2.toFixed(3) + "  |  Cos = " + b.lastCosine.toFixed(3)
+      + "  |  MAE = " + b.lastMae.toFixed(4);
+    ui.statTrain.textContent = "Trained: " + b.trainSteps.toLocaleString() + " samples  |  Rocks: " + f.rockCount
+      + " (r=" + Math.round(state.placeRockRadius) + ")  |  Grav: " + gravityLabel();
+    ui.statView.textContent = "View   : " + (f.viewMode === F.VIEW_WATER ? "Ocean Water" : "QNeuron Quantum State")
+      + "  |  Splash/Tunnels: " + f.tunnelBurstCount;
+    if (now > state.bannerUntil && ui.banner.style.display === "block") ui.banner.style.display = "none";
+  }
+  function drawGraph() {
+    const w = ui.graph.width, h = ui.graph.height, f = state.fluid;
+    gctx.clearRect(0, 0, w, h);
+    gctx.fillStyle = "rgba(6,12,22,0.9)"; gctx.fillRect(0, 0, w, h);
+    const yZero = h - 8, yTop = 24;
+    gctx.strokeStyle = "rgba(40,80,120,0.8)"; gctx.beginPath(); gctx.moveTo(6, yZero); gctx.lineTo(w - 6, yZero); gctx.stroke();
+    gctx.strokeStyle = "rgba(60,190,140,0.45)";
+    const y95 = yZero + (yTop - yZero) * 0.95;
+    gctx.beginPath(); gctx.moveTo(6, y95); gctx.lineTo(w - 6, y95); gctx.stroke();
+    const hc = f.historyCount;
+    if (hc > 1) {
+      gctx.strokeStyle = "#50f5be"; gctx.lineWidth = 2; gctx.beginPath();
+      for (let i = 0; i < hc; i++) {
+        const x = 6 + (w - 12) * (i / Math.max(1, F.HISTORY_LEN - 1));
+        const v = Math.max(0, Math.min(1, f.r2History[i]));
+        const y = yZero + (yTop - yZero) * v;
+        if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+      }
+      gctx.stroke(); gctx.lineWidth = 1;
+    }
+    gctx.fillStyle = "#91d2eb";
+    gctx.font = "10px ui-monospace,Menlo,monospace";
+    gctx.fillText("Live NS Fit R2 (0.0 -> 1.0)  [O(2) Symmetric]", 8, 12);
+  }
+
+  // ---------------------------------------------------------------- inspector
+  const PARAM_GROUPS = [["wSH", 16], ["wHH", 16], ["phaseHid", 8], ["wDir", 5], ["wGate", 40]];
+  function buildInspector() {
+    if (state.paramEls) return;
+    const els = [];
+    for (const [name, n] of PARAM_GROUPS) {
+      for (let i = 0; i < n; i++) {
+        const k = document.createElement("span"); k.className = "k"; k.textContent = name + "[" + i + "]";
+        const v = document.createElement("span"); v.className = "v"; v.textContent = "0";
+        ui.params.appendChild(k); ui.params.appendChild(v);
+        els.push([name, i, v]);
+      }
+    }
+    state.paramEls = els;
+  }
+  function updateInspector(force) {
+    if (!state.showInspector) return;
+    const now = performance.now();
+    if (!force && now - state.lastInspect < 100) return;
+    state.lastInspect = now;
+    buildInspector();
+    const f = state.fluid, bytes = f.saveBrainBytes();
+    let hex = "";
+    for (let i = 0; i < bytes.length; i += 16) {
+      let line = i.toString(16).padStart(4, "0") + "  ";
+      for (let j = 0; j < 16 && i + j < bytes.length; j++) line += bytes[i + j].toString(16).padStart(2, "0") + (j === 15 ? "" : " ");
+      hex += line + "\n";
+    }
+    ui.hexdump.textContent = hex;
+    const b = f.brain;
+    for (const [name, i, el] of state.paramEls) el.textContent = b[name][i];
+  }
+
+  // ---------------------------------------------------------------- actions
+  const actions = {
+    mode() {
+      state.autoGraduate = false;
+      state.fluid.setMode((state.fluid.mode + 1) % 3);
+      banner("Switched Engine -> " + ["PURE FIBERBRAIN (NS OFF)", "LIVE TRAIN", "NAVIER-STOKES REFERENCE"][state.fluid.mode]);
+      setBadge();
+    },
+    train() {
+      state.autoGraduate = false;
+      const f = state.fluid;
+      f.setMode(f.mode === F.MODE_TRAIN ? F.MODE_NEURAL : F.MODE_TRAIN);
+      banner(f.mode === F.MODE_TRAIN ? "Live Online NS Training ON \u2014 FiberBrain learning in real time" : "NS Teacher OFF \u2014 100% Pure-Integer FiberBrain IS the water!");
+      setBadge();
+    },
+    wipe() {
+      const f = state.fluid;
+      f.randomizeBrain(BigInt(Math.floor(performance.now() * 1000)) + 12345n);
+      f.setMode(F.MODE_TRAIN);
+      f.historyCount = 0; f.r2History.fill(0); f.maeHistory.fill(0);
+      state.autoGraduated = false; state.autoGraduate = true;
+      state.preset = 1; applyPreset(1);
+      banner("Wiped FiberBrain to RANDOM weights \u2014 watching it re-learn water from chaos!");
+      setBadge();
+    },
+    gravity() { state.gravityPreset = (state.gravityPreset + 1) % 5; applyGravity(); banner("Gravity -> " + gravityLabel()); },
+    view() {
+      const f = state.fluid;
+      f.setViewMode(f.viewMode === F.VIEW_WATER ? F.VIEW_QNEURON : F.VIEW_WATER);
+      banner(f.viewMode === F.VIEW_WATER ? "View: Ocean Water" : "View: QNeuron Quantum Phase Lattice");
+    },
+    pause() { state.paused = !state.paused; banner(state.paused ? "Paused" : "Resumed"); },
+    clear() { state.fluid.clearRocks(); banner("Cleared all rocks"); },
+    inspect() {
+      state.showInspector = !state.showInspector;
+      ui.inspector.style.display = state.showInspector ? "block" : "none";
+      ui.help.style.display = (state.showHud && !state.showInspector) ? "block" : "none";
+      if (state.showInspector) updateInspector(true);
+    },
+    hud() {
+      state.showHud = !state.showHud;
+      ui.hud.style.display = state.showHud ? "block" : "none";
+      ui.help.style.display = (state.showHud && !state.showInspector) ? "block" : "none";
+    },
+    save() {
+      const bytes = state.fluid.saveBrainBytes();
+      const blob = new Blob([bytes], { type: "application/octet-stream" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "fiber_water.brain";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      banner("Saved trained FiberBrain -> fiber_water.brain");
+    },
+    load() { ui.fileInput.click(); }
+  };
+
+  ui.fileInput.addEventListener("change", () => {
+    const file = ui.fileInput.files && ui.fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        state.fluid.loadBrainBytes(new Uint8Array(reader.result));
+        state.fluid.setMode(F.MODE_NEURAL);
+        state.autoGraduated = true; state.autoGraduate = false;
+        banner("Loaded trained FiberBrain (Pure Neural Mode, R2=" + state.fluid.brain.lastR2.toFixed(3) + ")");
+        setBadge(); updateInspector(true);
+      } catch (e) { banner("Load failed: " + e.message); }
+    };
+    reader.readAsArrayBuffer(file);
+    ui.fileInput.value = "";
+  });
+
+  function onUiClick(e) {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.act) actions[b.dataset.act]();
+    else if (b.dataset.preset) applyPreset(Number(b.dataset.preset));
+    else if (b.dataset.count) newFluid(Number(b.dataset.count));
+  }
+  ui.buttons.addEventListener("click", onUiClick);
+  ui.hud.addEventListener("click", onUiClick);
+
+  // ---------------------------------------------------------------- pointer input
+  function worldXY(e) {
+    const r = canvas.getBoundingClientRect();
+    return [ (e.clientX - r.left) / r.width * WORLD_W, (e.clientY - r.top) / r.height * WORLD_H ];
+  }
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const [x, y] = worldXY(e);
+    state.mx = x; state.my = y;
+    if (e.button === 0) {
+      state.drag = true; state.lastX = x; state.lastY = y;
+      state.fluid.setMouseStir(true, x, y, 0, 0);
+    } else if (e.button === 2) {
+      const idx = state.fluid.addRock(x, y, state.placeRockRadius);
+      if (idx >= 0) banner("Placed rock #" + (idx + 1) + " (r=" + Math.round(state.placeRockRadius) + ")");
+    } else if (e.button === 1) {
+      if (state.fluid.removeRockAt(x, y, 16)) banner("Removed rock");
+      e.preventDefault();
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const [x, y] = worldXY(e);
+    state.mx = x; state.my = y;
+    if (state.drag) {
+      const dx = (x - state.lastX) * 0.65, dy = (y - state.lastY) * 0.65;
+      state.lastX = x; state.lastY = y;
+      state.fluid.setMouseStir(true, x, y, dx, dy);
+    }
+  });
+  function endDrag() {
+    state.drag = false;
+    state.fluid.setMouseStir(false, 0, 0, 0, 0);
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => { if (state.drag) endDrag(); });
+  canvas.addEventListener("auxclick", (e) => { if (e.button === 1) e.preventDefault(); });
+
+  // ---------------------------------------------------------------- keyboard
+  window.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const f = state.fluid;
+    switch (e.key) {
+      case "1": applyPreset(1); break;
+      case "2": applyPreset(2); break;
+      case "3": applyPreset(3); break;
+      case "4": applyPreset(4); break;
+      case "m": case "M": actions.mode(); break;
+      case "t": case "T": actions.train(); break;
+      case "n": case "N": actions.wipe(); break;
+      case "g": case "G": actions.gravity(); break;
+      case "v": case "V": actions.view(); break;
+      case "c": case "C": actions.clear(); break;
+      case "x": case "X": if (f.removeRockAt(state.mx, state.my, 24)) banner("Removed rock"); break;
+      case "[": state.placeRockRadius = Math.max(18, state.placeRockRadius - 8); break;
+      case "]": state.placeRockRadius = Math.min(130, state.placeRockRadius + 8); break;
+      case " ": actions.pause(); e.preventDefault(); break;
+      case "h": case "H": actions.hud(); break;
+      case "b": case "B": actions.inspect(); break;
+      case "s": case "S": actions.save(); break;
+      case "l": case "L": actions.load(); break;
+    }
+  });
+
+  // ---------------------------------------------------------------- resize
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(320, Math.min(1920, Math.round(r.width * dpr)));
+    const h = Math.max(180, Math.round(w * 9 / 16));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    const t0 = performance.now();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(9 / 255, 16 / 255, 28 / 255, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const f = state.fluid, n = state.count;
+
+    gl.useProgram(pointProg);
+    gl.uniform2f(U.pWorld, WORLD_W, WORLD_H);
+    gl.uniform1f(U.pSize, Math.max(1, state.dropletSize * (canvas.width / WORLD_W)));
+    gl.bindVertexArray(pointVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, posXBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.px);
+    gl.bindBuffer(gl.ARRAY_BUFFER, posYBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.py);
+    const cc = f.colors, cb = colorBytes;
+    for (let i = 0, o = 0; i < n; i++) {
+      const c = cc[i];
+      cb[o++] = (c >>> 16) & 255; cb[o++] = (c >>> 8) & 255; cb[o++] = c & 255; cb[o++] = (c >>> 24) & 255;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, colBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, cb);
+    gl.drawArrays(gl.POINTS, 0, n);
+
+    // rocks + placement preview, one instanced quad draw each
+    gl.useProgram(rockProg);
+    gl.uniform2f(U.rWorld, WORLD_W, WORLD_H);
+    gl.bindVertexArray(rockVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    let k = 0;
+    for (let r = 0; r < f.rockCount; r++) {
+      instData[k++] = f.rockX[r]; instData[k++] = f.rockY[r]; instData[k++] = f.rockR[r];
+    }
+    if (k > 0) {
+      gl.uniform1f(U.rRing, 0);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, k));
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, f.rockCount);
+    }
+    instData[0] = state.mx; instData[1] = state.my;
+    instData[2] = state.drag ? f.mouseRadius : state.placeRockRadius;
+    gl.uniform1f(U.rRing, 1);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, 3));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+    gl.bindVertexArray(null);
+    state.drawMs = state.drawMs * 0.85 + (performance.now() - t0) * 0.15;
+  }
+
+  // ---------------------------------------------------------------- main loop
+  let lastT = performance.now();
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const dt = Math.max(1, t - lastT); lastT = t;
+    state.fps = state.fps * 0.9 + (1000 / dt) * 0.1;
+    const f = state.fluid;
+    if (!state.paused) {
+      f.step();
+      state.simMs = state.simMs * 0.88 + f.lastStepMs * 0.12;
+      if (state.autoGraduate && !state.autoGraduated && f.mode === F.MODE_TRAIN && f.brain.trainSteps >= 120000 && f.brain.lastR2 >= 0.975) {
+        f.setMode(F.MODE_NEURAL); state.autoGraduated = true;
+        banner("GRADUATED! NS teacher OFF \u2014 100% Pure-Integer O(2) FiberBrain IS the water!");
+        setBadge();
+      }
+    }
+    render();
+    if (state.showHud) { updateStats(t); drawGraph(); }
+    if (state.showInspector && f.mode === F.MODE_TRAIN) updateInspector(false);
+    if ((f.frameCount & 5) === 0) setBadgeIfChanged();
+  }
+  let lastBadgeMode = -1;
+  function setBadgeIfChanged() { if (state.fluid.mode !== lastBadgeMode) { lastBadgeMode = state.fluid.mode; setBadge(); } }
+
+  makeRockBuffers();
+  newFluid(state.count);
+  ui.help.style.display = "block";
+  banner("Loaded 193-byte FFL3 genome \u2014 pure FiberBrain water, NS teacher off");
+  if (location.hash === "#debug") window.__fw = { state, actions, F };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
