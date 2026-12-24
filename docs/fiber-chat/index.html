@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FiberChat3D &mdash; Pure-Integer 12M-QNeuron Chat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">FIBER CHAT <span>3D</span></div>
+    <div id="banner">12M QNEURONS &middot; PURE-INTEGER DUAL-CORTEX &middot; 0 FLOAT OPS &middot; MMAP SHARDED</div>
+    <div id="statusPill" class="loading">LOADING SHARDS 0/25...</div>
+  </header>
+
+  <main id="workspace">
+    <section id="stagePane" aria-label="3D robot and brain dome">
+      <div id="stage3d"></div>
+
+      <div id="bootOverlay">
+        <div class="boot-card">
+          <div class="boot-title">FIBER CHAT 3D</div>
+          <div class="boot-sub">Inflating pure-integer brain shards</div>
+          <div class="boot-bar"><div id="bootFill"></div></div>
+          <div id="bootText">LOADING SHARDS 0/25 &middot; 0.0 / 0.0 MB</div>
+          <div class="boot-note">trained with POSIX MAP_SHARED mmap() in C &middot; served as gzip shards via DecompressionStream('gzip')</div>
+        </div>
+      </div>
+
+      <div id="stageBadge">
+        <span class="dot"></span> HERO UNIT &middot; 12,000,000 QNEURONS &middot; PURE INTEGER
+      </div>
+      <div id="stageControls">
+        <button id="btnCamera" type="button">Camera</button>
+        <span>Right-drag rotate &middot; WASD pan &middot; Scroll zoom</span>
+      </div>
+    </section>
+
+    <section id="chatPane" aria-label="FiberChat chat">
+      <div id="chatHeader">
+        <div class="chat-title">LIVE CHAT <span>&middot; PURE-INTEGER DUAL-CORTEX</span></div>
+        <div class="chat-actions">
+          <button id="btnStop" type="button" disabled>Stop</button>
+          <button id="btnNew" type="button">New Chat</button>
+        </div>
+      </div>
+
+      <div id="chatLog" aria-live="polite">
+        <div class="msg assistant welcome">
+          <div class="who">FiberChat</div>
+          <div class="bubble">Hello! I am a pure-integer 12M-QNeuron brain. Ask me something or pick a prompt below.</div>
+        </div>
+      </div>
+
+      <div id="chips">
+        <button class="chip" type="button">Tell me about the ocean.</button>
+        <button class="chip" type="button">Do you like reading books?</button>
+        <button class="chip" type="button">What games do you play?</button>
+        <button class="chip" type="button">I am feeling tired today.</button>
+        <button class="chip" type="button">Do you like music?</button>
+      </div>
+
+      <div id="composer">
+        <input id="chatInput" type="text" placeholder="Talk to FiberChat..." autocomplete="off" maxlength="280" disabled>
+        <button id="btnSend" type="button" disabled>Send</button>
+      </div>
+
+      <div id="sliders">
+        <label>Length <input id="lenSlider" type="range" min="10" max="24" step="1" value="16"><span id="lenVal">16</span></label>
+        <label>Temp <input id="tempSlider" type="range" min="1" max="200" step="1" value="40"><span id="tempVal">40</span></label>
+      </div>
+
+      <div id="telemetry">
+        <span class="tel-float">FLOAT OPS IN BRAIN: 0</span>
+        <span>QNeurons: 12,000,000</span>
+        <span>RULE110 <b id="telRule">0</b></span>
+        <span>B4 BRAIDS <b id="telBraid">0</b></span>
+        <span>LOG2-PPMI <b id="telLog">0</b></span>
+        <span>bytes/s <b id="telBps">0</b></span>
+      </div>
+
+      <div id="inspectorSection">
+        <button id="inspectorToggle" type="button" aria-expanded="false"><span id="insCaret">&#9656;</span> Hex / Shard Inspector</button>
+        <div id="inspectorBody" hidden>
+          <div id="shardStats">Loading shard stats...</div>
+          <div id="hexGrid">
+            <div class="hexBox">
+              <div class="hexTitle">ACTIVE QNEURONS <span id="hexQnMeta">qn_idx[8]</span></div>
+              <pre id="hexQn" class="hex"></pre>
+            </div>
+            <div class="hexBox">
+              <div class="hexTitle">byte_w ROW <span id="hexByteWMeta">row</span></div>
+              <pre id="hexByteW" class="hex"></pre>
+            </div>
+            <div class="hexBox">
+              <div class="hexTitle">POOL 5 EDGE <span id="hexPool5Meta">Pool5</span></div>
+              <pre id="hexPool5" class="hex"></pre>
+            </div>
+            <div class="hexBox">
+              <div class="hexTitle">POOL 6 B4 SLOT <span id="hexPool6Meta">Pool6</span></div>
+              <pre id="hexPool6" class="hex"></pre>
+            </div>
+            <div class="hexBox">
+              <div class="hexTitle">POOL 9 EDGE <span id="hexPool9Meta">Pool9</span></div>
+              <pre id="hexPool9" class="hex"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/three.bundle.min.js"></script>
+<script src="js/chat_brain.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
