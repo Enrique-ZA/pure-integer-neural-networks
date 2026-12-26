@@ -1,0 +1,254 @@
+{
+  "format": "weavechat3d-brain-shards",
+  "version": 2,
+  "architecture": "WeaveBrain Bidirectional Wave-Collision",
+  "qneuronCount": 15000000,
+  "rawBytes": 497309024,
+  "sections": [
+    {
+      "name": "WeaveQNeuronV2",
+      "offset": 0,
+      "bytes": 120000000,
+      "layout": "15,000,000 x 8 B: fwdWave(i8), bwdWave(i8), phaseKnot(i16), collisionDelta(i8), energyQ8(u8), weaveCharge(i8), flags/tier(u8)"
+    },
+    {
+      "name": "byte_w",
+      "offset": 120000000,
+      "bytes": 73500000,
+      "layout": "750,000 rows x 98 int8 dense multiscale zero-sum CA byte weights"
+    },
+    {
+      "name": "VocabSWAR",
+      "offset": 193500000,
+      "bytes": 3145728,
+      "layout": "65,536 x 48 B: word[16], freq, idf_q8, flags, sem_pos(u64), sem_neg(u64), syn_left(u32), syn_right(u32)"
+    },
+    {
+      "name": "Pool5",
+      "offset": 196645728,
+      "bytes": 33554432,
+      "layout": "65,536 x 64 x 8 B AdjEdge cross-turn User_kw -> Bot_word Log2-PPMI"
+    },
+    {
+      "name": "Pool9Fwd",
+      "offset": 230200160,
+      "bytes": 33554432,
+      "layout": "65,536 x 64 x 8 B AdjEdge West->East forward word graph (w -> next)"
+    },
+    {
+      "name": "Pool9Bwd",
+      "offset": 263754592,
+      "bytes": 33554432,
+      "layout": "65,536 x 64 x 8 B AdjEdge East->West backward word graph (prev <- w)"
+    },
+    {
+      "name": "Pool6Fwd",
+      "offset": 297309024,
+      "bytes": 144000000,
+      "layout": "4,500,000 x 4 x 8 B uint64 Bloom-filtered Artin-Burau B4 forward 3-grams, 4-grams & Intent openers"
+    },
+    {
+      "name": "Pool6Bwd",
+      "offset": 441309024,
+      "bytes": 56000000,
+      "layout": "1,750,000 x 4 x 8 B uint64 Bloom-filtered Artin-Burau B4 reverse 3-grams (East->West)"
+    }
+  ],
+  "valTop1Pct": 59.44,
+  "valBpb": 2.572,
+  "shardSliceBytes": 20000000,
+  "shardCount": 25,
+  "totalGzBytes": 204231579,
+  "maxShardGzBytes": 14109180,
+  "compression": "gzip -9",
+  "storageNote": "Trained with POSIX MAP_SHARED mmap() in pure-integer C; served to the browser as <=20 MiB raw gzip shards inflated live via DecompressionStream('gzip'), optionally cached in IndexedDB. Zero floating-point operations in the brain.",
+  "attributions": [
+    {
+      "name": "mookiezi/Discord-Dialogues",
+      "license": "Apache-2.0",
+      "dialogues": 1871318
+    },
+    {
+      "name": "OpenAssistant/oasst2",
+      "license": "Apache-2.0",
+      "dialogues": 2846
+    }
+  ],
+  "shards": [
+    {
+      "file": "shard_000.bin.gz",
+      "rawOffset": 0,
+      "rawBytes": 20000000,
+      "gzBytes": 223499,
+      "sha256": "1aebc926d4b391110c52894093dedca71946f8cd8f4e5c0f0708d634ff975c15"
+    },
+    {
+      "file": "shard_001.bin.gz",
+      "rawOffset": 20000000,
+      "rawBytes": 20000000,
+      "gzBytes": 1853354,
+      "sha256": "e0fc629c60551f5179ef78a8afce9feb6eed8ee26cddb6710363417fde6cba1a"
+    },
+    {
+      "file": "shard_002.bin.gz",
+      "rawOffset": 40000000,
+      "rawBytes": 20000000,
+      "gzBytes": 7789491,
+      "sha256": "85be13b4bf06726826e3061091640496c287c34854adf70da8d8227c6833f40d"
+    },
+    {
+      "file": "shard_003.bin.gz",
+      "rawOffset": 60000000,
+      "rawBytes": 20000000,
+      "gzBytes": 13343430,
+      "sha256": "288ea60e5d75001e1b208311449b7a5890be2914ab94f4591a5b221dc0c69fe8"
+    },
+    {
+      "file": "shard_004.bin.gz",
+      "rawOffset": 80000000,
+      "rawBytes": 20000000,
+      "gzBytes": 13662316,
+      "sha256": "8227e3e91ba7eca9d39a2d449599d615936d75c79ea14b8171802b43ee53e245"
+    },
+    {
+      "file": "shard_005.bin.gz",
+      "rawOffset": 100000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8192577,
+      "sha256": "d3a4ed1fa365b4b6fbf110cf8f37fc67e31e7eda27b94539fa772a0347feec94"
+    },
+    {
+      "file": "shard_006.bin.gz",
+      "rawOffset": 120000000,
+      "rawBytes": 20000000,
+      "gzBytes": 11023759,
+      "sha256": "6aced0465f71900a814633b1d339a81babc3ea6a30ec81cd9fe3dfa52a775168"
+    },
+    {
+      "file": "shard_007.bin.gz",
+      "rawOffset": 140000000,
+      "rawBytes": 20000000,
+      "gzBytes": 13762304,
+      "sha256": "18f46490cd14934ba31832768cc60a9e01bea7fc544661729078b2a9f5bc5570"
+    },
+    {
+      "file": "shard_008.bin.gz",
+      "rawOffset": 160000000,
+      "rawBytes": 20000000,
+      "gzBytes": 14109180,
+      "sha256": "76eb616c6ccfe5f755f7b9fdc4222e79dade5b33f52aee1aeca9e332cc318adf"
+    },
+    {
+      "file": "shard_009.bin.gz",
+      "rawOffset": 180000000,
+      "rawBytes": 20000000,
+      "gzBytes": 12637420,
+      "sha256": "a371845cb75ae3235b14dd424b27d4d4f6b27f36eb4a2ad9005133f3474fcafa"
+    },
+    {
+      "file": "shard_010.bin.gz",
+      "rawOffset": 200000000,
+      "rawBytes": 20000000,
+      "gzBytes": 5109934,
+      "sha256": "0d3300435196516d9a94700a1d2cc959d1b5166dce2511b420a6a6ae332f9772"
+    },
+    {
+      "file": "shard_011.bin.gz",
+      "rawOffset": 220000000,
+      "rawBytes": 20000000,
+      "gzBytes": 3942477,
+      "sha256": "1c4a2552994fa6c6bacc9b8f41fbc016a9ee2f7f90065f5f745be34e37b892e0"
+    },
+    {
+      "file": "shard_012.bin.gz",
+      "rawOffset": 240000000,
+      "rawBytes": 20000000,
+      "gzBytes": 1761042,
+      "sha256": "ae5d28d8d815aa1e926dd162c2c3bb9027cfa00de0cf60d63c2b29140ce625b2"
+    },
+    {
+      "file": "shard_013.bin.gz",
+      "rawOffset": 260000000,
+      "rawBytes": 20000000,
+      "gzBytes": 4051139,
+      "sha256": "2ddc9c75b8709823351281bb8519200f057f6a5f16232c46ef7fc337e49dca85"
+    },
+    {
+      "file": "shard_014.bin.gz",
+      "rawOffset": 280000000,
+      "rawBytes": 20000000,
+      "gzBytes": 2183404,
+      "sha256": "5b0f18c97d9dcaec94709ec6f8a2b364019549ff0ff9ed86bd10c9cfbde447aa"
+    },
+    {
+      "file": "shard_015.bin.gz",
+      "rawOffset": 300000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8615368,
+      "sha256": "a5211a4b203ab63d5610e7caf86dfbf0b22bce8965abda10dd2c2f9dd7505b9c"
+    },
+    {
+      "file": "shard_016.bin.gz",
+      "rawOffset": 320000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8608729,
+      "sha256": "beb3165831adb0dc1968e213d7f503e0e27d2292bfb246cd8efe4b6b59eab8fd"
+    },
+    {
+      "file": "shard_017.bin.gz",
+      "rawOffset": 340000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8610608,
+      "sha256": "1506e68890927091d511d5aeb45e5e8e4262e2e43bed2eec27698bcd5ab29d6b"
+    },
+    {
+      "file": "shard_018.bin.gz",
+      "rawOffset": 360000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8609649,
+      "sha256": "597400fb765ebd9d79379078acfce04c3af47c8ec13ab4efba09515355bc10f2"
+    },
+    {
+      "file": "shard_019.bin.gz",
+      "rawOffset": 380000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8607249,
+      "sha256": "6f01a989349fb4179c2933738d9f74df510c8faa0d756cfcd56286b30baf99fc"
+    },
+    {
+      "file": "shard_020.bin.gz",
+      "rawOffset": 400000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8623611,
+      "sha256": "6821ca5cb7bfb3e44f15c6e4117db0c8af5783a6a6062228ce7ae6b10e758cf4"
+    },
+    {
+      "file": "shard_021.bin.gz",
+      "rawOffset": 420000000,
+      "rawBytes": 20000000,
+      "gzBytes": 8602553,
+      "sha256": "c2dfb592535fc3ff3b1fd65393d9be7ea9619d9273bfb489c3f6aea9617629fb"
+    },
+    {
+      "file": "shard_022.bin.gz",
+      "rawOffset": 440000000,
+      "rawBytes": 20000000,
+      "gzBytes": 10490179,
+      "sha256": "28c8b245294997afe95583360b35bb2069030a69f4c226d1d9af050382b5184c"
+    },
+    {
+      "file": "shard_023.bin.gz",
+      "rawOffset": 460000000,
+      "rawBytes": 20000000,
+      "gzBytes": 10637289,
+      "sha256": "1f2d30023f12d9328a9c83e8fa8fc697cb9dee8c6c7c0dd16cf3a93ff1d152b4"
+    },
+    {
+      "file": "shard_024.bin.gz",
+      "rawOffset": 480000000,
+      "rawBytes": 17309024,
+      "gzBytes": 9181018,
+      "sha256": "7c4e5ff79e39828a6e332ce014baedb6821769e4f6d3328bb6738ffcfc986502"
+    }
+  ]
+}

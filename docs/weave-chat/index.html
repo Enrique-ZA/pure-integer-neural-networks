@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeaveChat3D — 15M Pure-Integer Bidirectional WeaveBrain</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0f14'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff8c2a' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffba6b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="topBar">
+      <div class="brand">
+        <span class="brand-led" id="brandLed"></span>
+        <h1>WEAVE CHAT <span>3D</span></h1>
+        <span class="brand-tag">15M WEAVEQNEURON v2 &middot; BIDIRECTIONAL 4-GRAM + 64-BIT SWAR &middot; 0 FLOAT OPS</span>
+      </div>
+      <div class="top-right">
+        <span class="pill-metric" id="topZeroFloat">FLOAT OPS: 0</span>
+        <span id="statusPill" class="loading">LOADING SHARDS 0/25...</span>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <!-- LEFT: 3D Space-Orange WeaveBot Hero Stage -->
+      <section id="stagePane">
+        <div id="stage3d"></div>
+
+        <div id="stageBadge">
+          <div class="sb-row"><span class="sb-dot"></span> ORBITAL WEAVEBOT &middot; 15,000,000 QNEURONS v2 &middot; PURE INTEGER</div>
+          <div class="sb-sub">WEST&rarr;EAST SPACE-ORANGE &times; EAST&larr;WEST GOLD/CYAN WAVE COLLISION</div>
+        </div>
+
+        <div id="waveHud">
+          <div class="wh-item"><span class="wh-k">INTENT</span><span class="wh-v" id="hudIntent">GENERAL</span></div>
+          <div class="wh-item"><span class="wh-k">ANCHOR</span><span class="wh-v" id="hudAnchor">-</span></div>
+          <div class="wh-item"><span class="wh-k">4-GRAMS</span><span class="wh-v" id="hudQuads">0</span></div>
+          <div class="wh-item"><span class="wh-k">COLLISIONS</span><span class="wh-v" id="hudCol">0</span></div>
+        </div>
+
+        <div id="stageControls">
+          <button id="btnCamera" type="button" title="Reset 3D camera">Reset View</button>
+          <span class="ctrl-hint">Right-drag rotate &middot; WASD pan &middot; Scroll zoom</span>
+        </div>
+
+        <div id="bootOverlay">
+          <div class="boot-card">
+            <div class="boot-title">INFLATING 15M WEAVEBRAIN SHARDS</div>
+            <div class="boot-sub" id="bootDetail">Fetching manifest.json (474.27 MiB raw &rarr; 194.77 MiB gzip)...</div>
+            <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+            <div class="boot-meta">DecompressionStream('gzip') &middot; 15,000,000 WeaveQNeuron v2 &middot; 0 Floating-Point Ops</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Space-Orange Flight-Deck Chat Terminal + Telemetry + Hex Inspector -->
+      <section id="chatPane">
+        <div id="chatHeader">
+          <div class="ch-title">
+            <span class="ch-led"></span>
+            LIVE COMMS &middot; BIDIRECTIONAL WEAVEBRAIN (474 MiB &middot; 25M BRAID SLOTS)
+          </div>
+          <div class="ch-actions">
+            <button id="btnStop" type="button" disabled>Stop</button>
+            <button id="btnNew" type="button">New Chat</button>
+          </div>
+        </div>
+
+        <div id="chatLog" role="log" aria-live="polite"></div>
+
+        <div id="promptChips">
+          <button class="chip" type="button" data-prompt="Hi! How are you today?">Hi! How are you today?</button>
+          <button class="chip" type="button" data-prompt="Tell me about the ocean.">Tell me about the ocean.</button>
+          <button class="chip" type="button" data-prompt="Do you like reading books?">Do you like reading books?</button>
+          <button class="chip" type="button" data-prompt="What games do you play?">What games do you play?</button>
+          <button class="chip" type="button" data-prompt="Do you like music?">Do you like music?</button>
+          <button class="chip" type="button" data-prompt="What do you think about space?">What do you think about space?</button>
+        </div>
+
+        <form id="chatForm" autocomplete="off">
+          <input id="chatInput" type="text" placeholder="Transmit message to WeaveChat (pure integer, zero floats)..." disabled />
+          <button id="btnSend" type="submit" disabled>Transmit</button>
+        </form>
+
+        <div id="slidersRow">
+          <label class="sl-wrap">
+            <span>Max Tokens</span>
+            <input id="lenSlider" type="range" min="8" max="20" value="16" />
+            <b id="lenVal">16</b>
+          </label>
+          <label class="sl-wrap">
+            <span>Temp</span>
+            <input id="tempSlider" type="range" min="1" max="40" value="1" />
+            <b id="tempVal">1</b>
+          </label>
+          <label class="sl-wrap sl-check" title="Carry decayed SWAR topic bits from the previous user message">
+            <input id="multiTurnChk" type="checkbox" checked />
+            <span>Multi-Turn Memory</span>
+          </label>
+        </div>
+
+        <div id="telemetry">
+          <span class="tel-zero">FLOAT OPS IN BRAIN: 0</span>
+          <span>QNeurons: <b>15,000,000</b></span>
+          <span>RULE110 <b id="telRule">0</b></span>
+          <span>B4 BRAIDS <b id="telBraid">0</b></span>
+          <span>SWAR POPCNT <b id="telSwar">0</b></span>
+          <span>LOG2-PPMI <b id="telLog">0</b></span>
+          <span>B/s <b id="telBps">0</b></span>
+        </div>
+
+        <div id="inspectorWrap">
+          <button id="btnInspector" type="button" aria-expanded="false">&#9656; 15M WeaveQNeuron v2 Hex &amp; Shard Inspector</button>
+          <div id="inspectorBody" class="hidden">
+            <div class="hex-grid">
+              <div class="hex-box">
+                <div class="hex-hdr"><span>WeaveQNeuron v2 (fwd/bwd/phase/col)</span><span id="hexQnMeta">qn_idx[8]</span></div>
+                <pre id="hexQn">awaiting transmission...</pre>
+              </div>
+              <div class="hex-box">
+                <div class="hex-hdr"><span>Multiscale Byte CA Weights (int8)</span><span id="hexByteWMeta">row 0</span></div>
+                <pre id="hexByteW">awaiting transmission...</pre>
+              </div>
+              <div class="hex-box">
+                <div class="hex-hdr"><span>Pool 5 Cross-Turn PPMI</span><span id="hexPool5Meta">@0</span></div>
+                <pre id="hexPool5">awaiting transmission...</pre>
+              </div>
+              <div class="hex-box">
+                <div class="hex-hdr"><span>Pool 6F Artin-Burau 4-Gram/3-Gram</span><span id="hexPool6FMeta">@0</span></div>
+                <pre id="hexPool6F">awaiting transmission...</pre>
+              </div>
+              <div class="hex-box">
+                <div class="hex-hdr"><span>Pool 6B East&larr;West Reverse 3-Gram</span><span id="hexPool6BMeta">@0</span></div>
+                <pre id="hexPool6B">awaiting transmission...</pre>
+              </div>
+              <div class="hex-box">
+                <div class="hex-hdr"><span>Pool 9F/9B Bidirectional Word Graph</span><span id="hexPool9Meta">@0</span></div>
+                <pre id="hexPool9">awaiting transmission...</pre>
+              </div>
+            </div>
+            <div id="shardStats"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="vendor/three.bundle.min.js"></script>
+  <script src="js/weave_chat_brain.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
