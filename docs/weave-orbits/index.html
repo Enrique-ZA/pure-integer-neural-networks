@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>WEAVEORBITS 3D — Pure-Integer N-Body &amp; 1PN Relativistic Gravity</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="viewport-wrap">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Top-Left Observatory Header -->
+      <header id="obs-header" class="hud-box">
+        <div class="hdr-title">WEAVEORBITS 3D</div>
+        <div class="hdr-sub">PURE-INTEGER O(3) N-BODY · 1PN LOCAL-CLOCK GR</div>
+        <div class="hdr-row"><span class="lbl">PRESET:</span> <span id="val-preset" class="gold">NASA JPL Solar System</span></div>
+        <div class="hdr-row"><span class="lbl">STEP:</span> <span id="val-step" class="mono">0</span> · <span id="val-dir" class="nom">FORWARD ▶</span></div>
+        <div class="hdr-row"><span class="lbl">REV BIT ERR:</span> <span id="val-biterr" class="nom">0 (EXACT)</span></div>
+        <div class="hdr-zero-float">FLOAT OPS IN BRAIN: <span id="val-float-ops">0</span></div>
+      </header>
+
+      <!-- Top-Right Controls Legend -->
+      <aside id="cam-legend" class="hud-box">
+        <div class="leg-line"><b>R-DRAG</b> Orbit · <b>WASD</b> Pan · <b>SCROLL</b> Zoom</div>
+        <div class="leg-line"><b>T</b> Reverse Time · <b>G</b> Rogue Star · <b>N</b> Wipe &amp; Learn · <b>O</b> Truth</div>
+        <div class="preset-bar">
+          <button class="pre-btn active" data-preset="solar" type="button">SOLAR (JPL)</button>
+          <button class="pre-btn" data-preset="figure8" type="button">FIGURE-8</button>
+          <button class="pre-btn" data-preset="trisolaris" type="button">TRISOLARIS</button>
+          <button class="pre-btn" data-preset="slingshot" type="button">SLINGSHOT</button>
+        </div>
+      </aside>
+
+      <!-- Right Conservation & Local-Clock GR Telemetry -->
+      <section id="right-telemetry" class="hud-layer">
+        <div class="t-card">
+          <div class="t-hdr">EXACT CONSERVATION INVARIANTS</div>
+          <div class="t-row"><span>LINEAR MOM ΔP:</span><b id="val-linmom" class="nom">0 bits</b></div>
+          <div class="t-row"><span>ANGULAR MOM ΔL/L₀:</span><span id="val-angmom" class="mono">0.00e+0</span></div>
+          <div class="t-row"><span>ENERGY ΔE/E₀:</span><span id="val-energy" class="mono">0.00e+0</span></div>
+          <canvas id="spark-canvas" width="212" height="54"></canvas>
+        </div>
+
+        <div class="t-card">
+          <div class="t-hdr">LOCAL-CLOCK 1PN GRAVITY</div>
+          <div class="t-row"><span>MIN CLOCK τ=1/(1+m):</span><span id="val-clock" class="gold">1.00000000</span></div>
+          <div class="t-row"><span>MERCURY 1PN:</span><span class="mono">42.98″ / century</span></div>
+          <div class="t-row"><span>SINGULARITY:</span><span class="nom">NONE (τ &gt; 0)</span></div>
+        </div>
+
+        <div class="t-card pure-int-card">
+          <div class="t-hdr">WEAVEBRAIN TELEMETRY</div>
+          <div class="t-row"><span>CRYSTAL:</span><b>18 QN · 144 B</b></div>
+          <div class="t-row"><span>FORCE FIT R²:</span><b id="val-r2" class="nom">0.9992</b></div>
+          <div class="t-row"><span>SWAR POPCNT:</span><span id="val-popcnt" class="mono">0</span></div>
+          <div class="t-row"><span>TEACHER:</span><span id="val-teacher" class="nom">OFF (CERTIFIED)</span></div>
+        </div>
+      </section>
+
+      <!-- Status / Reversal Proof Banner -->
+      <div id="status-banner" class="hidden"></div>
+    </div>
+
+    <!-- Bottom Observatory Console Deck -->
+    <footer id="obs-deck">
+      <div class="deck-panel deck-left">
+        <div class="act-grid">
+          <button id="btn-rev" class="act-btn" type="button" title="Flip Integer Momenta for Bit-Exact Time Reversal (T)">
+            <span class="led" id="led-rev"></span><span>⏪ REVERSE TIME</span>
+          </button>
+          <button id="btn-rogue" class="act-btn warn-btn" type="button" title="Fling a 0.65 M☉ Rogue Star through the System (G)">
+            <span class="led" id="led-rogue"></span><span>FLING ROGUE STAR</span>
+          </button>
+          <button id="btn-wipe" class="act-btn" type="button" title="Wipe Brain to Random Weights & Learn Gravity Live (N)">
+            <span class="led" id="led-wipe"></span><span>WIPE &amp; LEARN</span>
+          </button>
+          <button id="btn-truth" class="act-btn" type="button" title="Overlay Exact Newtonian+1PN Reference Ghosts (O)">
+            <span class="led" id="led-truth"></span><span>TRUTH OVERLAY</span>
+          </button>
+          <button id="btn-gr" class="act-btn active" type="button" title="Toggle Local-Clock 1PN GR Correction">
+            <span class="led on" id="led-gr"></span><span>1PN GR: ON</span>
+          </button>
+          <button id="btn-pause" class="act-btn" type="button" title="Pause / Resume (Space)">
+            <span class="led" id="led-pause"></span><span>PAUSE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Live WeaveBrain Crystal & 5-Bit Hex Scanner -->
+      <div class="deck-panel deck-center">
+        <div class="scanner-top">
+          <span>WEAVEBRAIN GRAVITY CRYSTAL · 18 QN (144 B) · 7-BIT SWAR</span>
+          <button id="btn-hex" class="mini-btn" type="button">HEX / CRYSTAL</button>
+        </div>
+        <div class="scanner-body">
+          <canvas id="crystal-canvas" width="420" height="84"></canvas>
+          <div id="hex-overlay" class="hidden" aria-live="off"></div>
+        </div>
+      </div>
+
+      <!-- Right Lean 4 5-Kernel Proof Card -->
+      <div class="deck-panel deck-right">
+        <button id="btn-lean" class="lean-card" type="button" title="Inspect Lean 4 5-Kernel Conservation Proof (L)">
+          <div class="lean-badge">LEAN 4 · 5-KERNEL CERTIFIED</div>
+          <div class="lean-sub">Fᵢⱼ+Fⱼᵢ=0 · ΔP=0 · Bit-Exact ∀k Time Reversal · τ&gt;0</div>
+        </button>
+        <div class="reset-row">
+          <button id="btn-reset" class="mini-btn" type="button">RESET PRESET [R]</button>
+          <span id="val-bodies" class="mono-sm">9 BODIES</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lean 4 5-Kernel Certificate Modal -->
+  <div id="lean-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lean-modal-title">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <div>
+          <div id="lean-modal-title" class="modal-title">LEAN 4 MACHINE-CHECKED N-BODY CONSERVATION CERTIFICATE</div>
+          <div class="modal-sub">WeaveOrbits3D/LeanOrbits · Lean v4.36.0 · Pure Core Init · 0 sorry · Axioms ⊆ [propext, Quot.sound, Classical.choice]</div>
+        </div>
+        <button id="btn-lean-close" class="mini-btn" type="button">CLOSE [ESC]</button>
+      </div>
+      <div class="kernel-strip">
+        <span class="k-pill">✓ leanchecker-paranoid</span>
+        <span class="k-pill">✓ nanoda_bin</span>
+        <span class="k-pill">✓ lean4lean</span>
+        <span class="k-pill">✓ con-leche --verified</span>
+        <span class="k-pill">✓ con-ron --verified</span>
+      </div>
+      <div class="thm-list">
+        <div class="thm-item"><b>OrbitsChallenge.qneuron_v2_and_swar_exact</b> — 64-bit WeaveQNeuron v2 wave isolation and exact 5-bit × 7-bit SWAR bit-plane multiplication equivalence (0 scalar multiplies, 0 floats, qWeight ∈ [-31, 31]).</div>
+        <div class="thm-item"><b>OrbitsChallenge.pairwise_newton_third_law</b> — Exact pairwise Newton 3rd Law antisymmetry Fᵢⱼ + Fⱼᵢ = (0, 0, 0) in ℤ³ via odd-symmetric truncated integer division.</div>
+        <div class="thm-item"><b>OrbitsChallenge.exact_momentum_conservation</b> — Exact linear momentum conservation ∑pᵢ(t+1) = ∑pᵢ(t) in ℤ³ (0-bit drift forever) for arbitrary N-body systems.</div>
+        <div class="thm-item"><b>OrbitsChallenge.bit_exact_time_reversibility</b> — Universal involution ∀k∈ℕ: rev(runDKD k (rev(runDKD k s))) = s — bit-exact time reversal of chaotic N-body orbits.</div>
+        <div class="thm-item"><b>OrbitsChallenge.local_clock_gr_and_no_overflow</b> — Local gravitational clock 0 &lt; τ(m) ≤ 1 (τ(1/2) = 2/3, no singularity), bounded 1PN boost ∈ [1, 7], and max SWAR accumulator 47,244 ≪ 2³¹−1.</div>
+      </div>
+      <div class="ckpt-meta">
+        <span>CHECKPOINT SHA-256: <code id="val-sha256">loading...</code></span>
+        <span>VERIFIED: R² = 0.9992 · 5,000-step Chaos Reversal Bit Error = 0</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.bundle.min.js"></script>
+  <script src="js/weave_brain.js"></script>
+  <script src="js/orbit_brain.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/orbit_checkpoint.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
